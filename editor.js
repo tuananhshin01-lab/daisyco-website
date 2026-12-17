@@ -77,6 +77,10 @@
     el.onclick=e=>{e.preventDefault();e.stopPropagation();update()}
     el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();el.click()}}
   }
+  const defaults=new Map([
+    ['Vui lòng cập nhật số hotline chính thức','0822122153'],
+    ['info@daisyco.vn','nhamaysanxuatmypham@daisycogroup.com']
+  ])
   const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT)
   const nodes=[]
   while(walk.nextNode()){
@@ -94,9 +98,10 @@
     const occurrence=seen.get(source)||0
     seen.set(source,occurrence+1)
     const key='t'+(hash>>>0)+'_'+occurrence
-    if(!admin){if(data.text[key])n.data=n.data.replace(original,()=>data.text[key]);return}
+    if(!admin){if(data.text[key]||defaults.has(original))n.data=n.data.replace(original,()=>data.text[key]||defaults.get(original));return}
     const span=document.createElement('cms-text')
-    span.textContent=data.text[key]||original
+    span.dataset.key=key
+    span.textContent=data.text[key]||defaults.get(original)||original
     n.replaceWith(n.data.match(/^\s*/)[0],span,n.data.match(/\s*$/)[0])
     editable(span,()=>dialog('Chỉnh sửa nội dung',[['Văn bản',span.textContent,5000,'area']],'Áp dụng',value=>{
       span.textContent=data.text[key]=value.trim();change()
@@ -146,6 +151,91 @@
     return card
   }
   data.items.forEach(product)
+  // Keep contact details in the existing draft and publish workflow.
+  const [,emailBox,phoneBox]=document.querySelectorAll('.contact-detail b')
+  const phone=s=>s.replace(/[\s().-]/g,'')
+  const tel=s=>/^\+?[0-9]{8,15}$/.test(phone(s))?'tel:'+phone(s):''
+  const mail=s=>/^[^\s@?#]+@[^\s@?#]+\.[^\s@?#]+$/.test(s)?'mailto:'+s:''
+  function social(s,domain){
+    if(domain==='zalo.me'&&tel(s))return 'https://zalo.me/'+phone(s).replace(/^\+84/,'0')
+    try{
+      const u=new URL(s.includes('://')?s:'https://'+s)
+      if(u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&
+         [domain,'www.'+domain,'m.'+domain].includes(u.hostname)&&u.pathname.length>1)return u.href
+    }catch{}
+    return ''
+  }
+  const socialDefaults={zalo:'0822122153',facebook:'https://www.facebook.com/profile.php?id=61594451340722&locale=vi_VN'}
+  const channels=[
+    ['Zalo','#0068eb','zalo','Số Zalo hoặc đường dẫn zalo.me',s=>social(s,'zalo.me'),'<b>Zalo</b>'],
+    ['Facebook','#1263da','facebook','Đường dẫn facebook.com của công ty',s=>social(s,'facebook.com'),'<path fill="currentColor" d="M14 23V13h3.4l.6-4H14V6.6C14 5.4 14.4 5 16 5h2V1.4c-.7-.2-2-.4-3.2-.4C11.5 1 9.6 3 9.6 6.3V9H6v4h3.6v10Z"/>'],
+    ['Gọi điện','#187652','hotline','Số điện thoại',tel,'<path fill="currentColor" d="M6 2H3a1 1 0 0 0-1 1c0 10.5 8.5 19 19 19a1 1 0 0 0 1-1v-4l-6-2-2 2a18 18 0 0 1-7-7l2-2-2-6Z"/>',phoneBox],
+    ['Email','#173f32','email','Email liên hệ',mail,'<g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></g>',emailBox]
+  ]
+  const dock=document.createElement('aside')
+  dock.id='quickContact'
+  dock.setAttribute('aria-label','Liên hệ nhanh')
+  style.textContent+=`
+    #quickContact{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(var(--bar,0px) + 18px + env(safe-area-inset-bottom));z-index:40;display:flex;flex-direction:column;align-items:end;gap:9px;max-height:calc(100dvh - var(--bar,0px) - 36px)}
+    #quickContact a,#quickContact button{position:relative;display:grid;place-items:center;width:46px;height:46px;flex:none;background:var(--tone,#173f32);color:white;border:2px solid white;border-radius:50%;box-shadow:0 4px 14px #102e2933;cursor:pointer;text-decoration:none;font:600 14px Arial;padding:0;transition:transform .18s}
+    #quickContact svg{width:23px;height:23px}
+    #quickContact :focus-visible{outline:3px solid #bb9044;outline-offset:2px}
+    #quickContact a:is(:hover,:focus-visible){transform:translateX(-3px)}
+    #quickContact a:is(:hover,:focus-visible)::after{content:attr(aria-label);position:absolute;right:54px;background:#102e25;color:white;padding:8px 11px;border-radius:8px;white-space:nowrap;font:13px system-ui}
+    #quickContact button{display:none}
+    @media(max-width:700px),(max-height:540px){
+      #quickContact button{display:grid}
+      #quickContact:not(.open) a{display:none}
+      #quickContact.open{overflow-y:auto;overflow-x:hidden;padding:5px}
+      #quickContact.open a::after{display:none}
+      #quickContact.open a:hover{transform:none}
+    }
+    @media(prefers-reduced-motion:reduce){#quickContact a{transition:none}}
+  `
+  const toggle=document.createElement('button')
+  toggle.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 18 2 22V6q0-3 3-3h14q3 0 3 3v9q0 3-3 3Z M6 9h12M6 13h8"/></svg>'
+  const icon=toggle.innerHTML
+  function expand(open){
+    dock.classList.toggle('open',open)
+    toggle.setAttribute('aria-expanded',String(open))
+    toggle.setAttribute('aria-label',open?'Thu gọn':'Liên hệ nhanh')
+    toggle.innerHTML=open?'✕':icon
+  }
+  toggle.onclick=()=>expand(!dock.classList.contains('open'))
+  expand(false)
+  document.addEventListener('pointerdown',e=>{if(!dock.contains(e.target)&&dock.classList.contains('open'))expand(false)})
+  dock.onkeydown=e=>{if(e.key==='Escape'){expand(false);toggle.focus()}}
+  for(const [name,color,key,label,link,art,box] of channels){
+    const a=document.createElement('a')
+    a.style.setProperty('--tone',color)
+    a.innerHTML=art.startsWith('<b>')?art:'<svg aria-hidden="true" viewBox="0 0 24 24">'+art+'</svg>'
+    const value=()=>box?box.textContent.trim():data.text[key]||socialDefaults[key]||''
+    function refresh(){
+      const dest=link(value())
+      a.href=dest||'#lien-he'
+      a.setAttribute('aria-label',admin?'Sửa '+name:dest?name:name+' · Xem thông tin liên hệ')
+      if(dest.startsWith('https:')){a.target='_blank';a.rel='noopener noreferrer'}
+    }
+    refresh()
+    if(box)new MutationObserver(refresh).observe(box,{subtree:true,childList:true,characterData:true})
+    a.onclick=e=>{
+      expand(false)
+      if(!admin)return
+      e.preventDefault()
+      dialog('Cài đặt '+name,[[label,link(value())?value():'',500]],'Áp dụng',v=>{
+        if(!link(v.trim()))throw Error('Vui lòng kiểm tra lại '+label.toLowerCase()+'.')
+        if(box){
+          const span=box.querySelector('cms-text')
+          data.text[span.dataset.key]=span.textContent=v.trim()
+        }else data.text[key]=v.trim()
+        refresh();change()
+      })
+    }
+    dock.append(a)
+  }
+  dock.append(toggle);document.body.append(dock)
+  if(admin)new ResizeObserver(()=>dock.style.setProperty('--bar',bar.offsetHeight+'px')).observe(bar)
+
   if(!admin)return
   document.body.append(bar);document.body.style.paddingBottom='155px'
   window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=''}}
