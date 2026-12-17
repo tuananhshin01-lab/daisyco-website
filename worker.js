@@ -21,57 +21,15 @@ export class Content extends DurableObject {
     return JSON.parse(this.sql.exec('SELECT part FROM pages WHERE slot=? ORDER BY n',slot).toArray()
       .map(r=>r.part).join('')||'{"rev":0,"text":{},"photos":{},"items":[]}')
   }
-  async scheduleMail(){
-    if(!this.env.RESEND_API_KEY)return
-    const {due}=this.sql.exec('SELECT min(due) due FROM mail_queue WHERE state=0').one()
-    if(due!==null)await this.ctx.storage.setAlarm(Math.max(Date.now()+1000,due))
-  }
-  async alarm(){
-    if(!this.env.RESEND_API_KEY)return
-    const job=this.sql.exec('SELECT id,tries,created FROM mail_queue WHERE state=0 AND due<=? ORDER BY due LIMIT 1',Date.now()).toArray()[0]
-    if(job){
-      let sent=false
-      try{
-        const response=await fetch('https://api.resend.com/emails',{
-          method:'POST',redirect:'error',signal:AbortSignal.timeout(12000),
-          headers:{'Authorization':'Bearer '+this.env.RESEND_API_KEY,'Content-Type':'application/json',
-            'Idempotency-Key':'daisyco-inquiry-'+job.id+'-'+job.created},
-          body:JSON.stringify({
-            from:'DAISYCO <thongbao@daisycogroup.com>',
-            to:['nhamaysanxuatmypham@daisycogroup.com'],
-            subject:'[DAISYCO] Yêu cầu tư vấn mới #'+job.id,
-            text:'Website DAISYCO nhận yêu cầu #'+job.id+' lúc '+new Date(job.created).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})+
-              ' (giờ Việt Nam).\\n\\nĐăng nhập và chọn “Thông tin đặt hàng” để xem thông tin khách hàng.\\nhttps://daisyco-website.daisycogroup.workers.dev/admin'
-          })
-        })
-        sent=response.ok&&!!(await response.json()).id
-      }catch{ /* Không ghi khóa hoặc nội dung email vào log. */ }
-      const delays=[60000,300000,1800000,7200000]
-      this.sql.exec('UPDATE mail_queue SET state=?,tries=tries+1,due=? WHERE id=?',
-        sent?1:job.tries>=delays.length?2:0,Date.now()+(delays[job.tries]||0),job.id)
-    }
-    await this.scheduleMail()
-  }
   async inquiries(req){
     const sql=this.sql
     sql.exec(`CREATE TABLE IF NOT EXISTS inquiries (
       id INTEGER PRIMARY KEY AUTOINCREMENT, nonce TEXT UNIQUE, created INTEGER,
       name TEXT, phone TEXT, email TEXT, interest TEXT, message TEXT, search_text TEXT, stage INTEGER DEFAULT 0)`)
-    sql.exec('CREATE TABLE IF NOT EXISTS mail_queue (id INTEGER PRIMARY KEY, created INTEGER, due INTEGER, state INTEGER DEFAULT 0, tries INTEGER DEFAULT 0)')
-    sql.exec('CREATE INDEX IF NOT EXISTS by_due ON mail_queue(state,due)')
-    sql.exec('CREATE INDEX IF NOT EXISTS by_stage ON inquiries(stage)')
     const u=new URL(req.url)
     if(u.pathname==='/api/inquiries/summary'){
-      const counts=sql.exec('SELECT (SELECT count(*) FROM inquiries WHERE stage=0) fresh, coalesce(max(id),0) latest FROM inquiries').one()
-      if(this.env.RESEND_API_KEY && await this.ctx.storage.getAlarm()===null)await this.scheduleMail()
-      return reply({...counts,configured:!!this.env.RESEND_API_KEY,failed:sql.exec('SELECT count(*) n FROM mail_queue WHERE state=2').one().n})
-    }
-    if(u.pathname==='/api/inquiries/retry'){
-      const input=await req.json().catch(()=>null)
-      if(!this.env.RESEND_API_KEY||!Number.isSafeInteger(input?.id))return reply({},400)
-      sql.exec('UPDATE mail_queue SET tries=0,state=0,due=? WHERE id=? AND state=2',Date.now(),input.id)
-      await this.scheduleMail()
-      return reply({ok:true})
+      sql.exec('CREATE INDEX IF NOT EXISTS by_stage ON inquiries(stage)')
+      return reply(sql.exec('SELECT (SELECT count(*) FROM inquiries WHERE stage=0) fresh, coalesce(max(id),0) latest FROM inquiries').one())
     }
     if(u.pathname==='/api/inquiries/search'){
       const filterData=await req.json().catch(()=>null)
@@ -80,10 +38,10 @@ export class Content extends DurableObject {
       if(!Number.isInteger(page)||page<0||page>1000000)return reply({},400)
       const q=filterData.q.trim().slice(0,100).toLowerCase()
       const filter=" WHERE instr(search_text,?)>0"
-      const rows=sql.exec('SELECT id,created,name,phone,email,interest,message,stage,(SELECT state FROM mail_queue WHERE mail_queue.id=inquiries.id) mail FROM inquiries'+filter+
+      const rows=sql.exec('SELECT id,created,name,phone,email,interest,message,stage FROM inquiries'+filter+
         ' ORDER BY id DESC LIMIT 15 OFFSET ?',q,page*15).toArray()
       const counts=sql.exec('SELECT count(*) total, count(*) FILTER(WHERE stage=0) fresh FROM inquiries'+filter,q).one()
-      return reply({...counts,rows,configured:!!this.env.RESEND_API_KEY})
+      return reply({...counts,rows})
     }
     let d
     try{d=await req.json()}catch{return reply({},400)}
@@ -107,12 +65,8 @@ export class Content extends DurableObject {
     const hits=sql.exec('INSERT INTO throttle VALUES(?,?,1) ON CONFLICT(key) DO UPDATE SET hits=hits+1 RETURNING hits',
       req.headers.get('X-Rate-Key'),now+600000).one().hits
     if(hits>10)return reply({},429)
-    this.ctx.storage.transactionSync(()=>{
-      const inserted=sql.exec('INSERT OR IGNORE INTO inquiries(nonce,created,name,phone,email,interest,message,search_text) VALUES(?,?,?,?,?,?,?,?) RETURNING id',
-      d.nonce,now,d.name,d.phone,d.email,d.interest,d.message,[d.name,d.phone,d.email].join(' ').toLowerCase()).toArray()[0]
-      if(inserted)sql.exec('INSERT INTO mail_queue(id,created,due) VALUES(?,?,?)',inserted.id,now,now)
-    })
-    await this.scheduleMail()
+    sql.exec('INSERT OR IGNORE INTO inquiries(nonce,created,name,phone,email,interest,message,search_text) VALUES(?,?,?,?,?,?,?,?)',
+      d.nonce,now,d.name,d.phone,d.email,d.interest,d.message,[d.name,d.phone,d.email].join(' ').toLowerCase())
     return reply({ok:true},201)
   }
   async fetch(req){
@@ -159,7 +113,7 @@ export default {
         return env.CONTENT.getByName('private-inquiries').fetch(new Request(req,{headers}))
       }
       if(route!=='GET /api/live'){
-        if(!['GET /api/inquiries/summary','POST /api/inquiries/retry','POST /api/inquiries/search','POST /api/inquiries/stage','GET /api/draft','POST /api/draft','POST /api/publish'].includes(route))return reply({},404)
+        if(!['GET /api/inquiries/summary','POST /api/inquiries/search','POST /api/inquiries/stage','GET /api/draft','POST /api/draft','POST /api/publish'].includes(route))return reply({},404)
         if(!env.ADMIN_PASSWORD || env.ADMIN_PASSWORD.length<16)return reply({},503)
         // Client sends a SHA-256 digest so Unicode passwords work in HTTP headers.
         const key=Array.from(new Uint8Array(await hash(env.ADMIN_PASSWORD)),b=>b.toString(16).padStart(2,'0')).join('')
