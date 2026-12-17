@@ -124,7 +124,7 @@ export default {
       }
       return env.CONTENT.getByName(p.startsWith('/api/inquiries')?'private-inquiries':'daisyco').fetch(req)
     }
-    if(!['/','/admin','/admin/','/index.html','/script.js','/editor.js','/styles.css'].includes(p))
+    if(!/^\/slide-\d{3}\.webp$/.test(p)&&!['/','/admin','/admin/','/index.html','/script.js','/editor.js','/styles.css'].includes(p))
       return new Response('Not found',{status:404})
     if(p==='/admin/') return Response.redirect(new URL('/admin',u).href,302)
     if(p.startsWith('/admin'))u.pathname='/'
@@ -142,3 +142,4 @@ function secure(res){
   r.headers.set('Content-Security-Policy',"script-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; connect-src 'self'")
   return r
 }
+

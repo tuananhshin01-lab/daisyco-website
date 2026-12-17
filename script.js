@@ -68,3 +68,48 @@ if (form) {
     }
   })
 }
+
+
+;(()=>{
+  const hero=document.querySelector('.hero')
+  const frames=[...hero.querySelectorAll('.frame')]
+  const [prev,next]=hero.querySelectorAll('.galleryNav>button')
+  const dots=hero.querySelector('.galleryDots')
+  let current=0,start=null
+  function show(index){
+    current=(index+frames.length)%frames.length
+    frames.forEach((el,i)=>{
+      el.classList.toggle('current',i===current)
+      el.setAttribute('aria-hidden',String(i!==current))
+      el.inert=i!==current
+      dots.children[i].setAttribute('aria-current',String(i===current))
+    })
+  }
+  frames.forEach((el,i)=>{
+    const b=document.createElement('button')
+    b.setAttribute('aria-label','Ảnh '+(i+1)+' / '+frames.length+' – '+el.querySelector('img').alt)
+    b.onclick=()=>show(i)
+    dots.append(b)
+  })
+  prev.onclick=()=>show(current-1)
+  next.onclick=()=>show(current+1)
+  hero.addEventListener('keydown',e=>{
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+      e.preventDefault()
+      show(current+(e.key==='ArrowLeft'?-1:1))
+    }
+  })
+  hero.addEventListener('pointerdown',e=>{
+    if(!e.isPrimary||e.button!==0||e.target.closest('button,a,cms-text'))return
+    start=e
+    hero.setPointerCapture(e.pointerId)
+  })
+  hero.onpointercancel=()=>{start=null}
+  hero.addEventListener('pointerup',e=>{
+    if(!start||start.pointerId!==e.pointerId)return
+    const dx=e.clientX-start.clientX,dy=e.clientY-start.clientY
+    if(Math.abs(dx)>38&&Math.abs(dx)>Math.abs(dy)*1.3)show(current+(dx<0?1:-1))
+    start=null
+  })
+  show(0)
+})()
