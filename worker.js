@@ -21,8 +21,57 @@ export class Content extends DurableObject {
     return JSON.parse(this.sql.exec('SELECT part FROM pages WHERE slot=? ORDER BY n',slot).toArray()
       .map(r=>r.part).join('')||'{"rev":0,"text":{},"photos":{},"items":[]}')
   }
+  async inquiries(req){
+    const sql=this.sql
+    sql.exec(`CREATE TABLE IF NOT EXISTS inquiries (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, nonce TEXT UNIQUE, created INTEGER,
+      name TEXT, phone TEXT, email TEXT, interest TEXT, message TEXT, search_text TEXT, stage INTEGER DEFAULT 0)`)
+    const u=new URL(req.url)
+    if(u.pathname==='/api/inquiries/summary'){
+      sql.exec('CREATE INDEX IF NOT EXISTS by_stage ON inquiries(stage)')
+      return reply(sql.exec('SELECT (SELECT count(*) FROM inquiries WHERE stage=0) fresh, coalesce(max(id),0) latest FROM inquiries').one())
+    }
+    if(u.pathname==='/api/inquiries/search'){
+      const filterData=await req.json().catch(()=>null)
+      if(typeof filterData?.q!=='string')return reply({},400)
+      const page=filterData.page
+      if(!Number.isInteger(page)||page<0||page>1000000)return reply({},400)
+      const q=filterData.q.trim().slice(0,100).toLowerCase()
+      const filter=" WHERE instr(search_text,?)>0"
+      const rows=sql.exec('SELECT id,created,name,phone,email,interest,message,stage FROM inquiries'+filter+
+        ' ORDER BY id DESC LIMIT 15 OFFSET ?',q,page*15).toArray()
+      const counts=sql.exec('SELECT count(*) total, count(*) FILTER(WHERE stage=0) fresh FROM inquiries'+filter,q).one()
+      return reply({...counts,rows})
+    }
+    let d
+    try{d=await req.json()}catch{return reply({},400)}
+    if(!d||typeof d!=='object')return reply({},400)
+    if(u.pathname==='/api/inquiries/stage'){
+      if(!Number.isSafeInteger(d.id)||![0,1,2].includes(d.stage))return reply({},400)
+      const updated=sql.exec('UPDATE inquiries SET stage=? WHERE id=? RETURNING id',d.stage,d.id).toArray()
+      return updated.length?reply({ok:true}):reply({},404)
+    }
+    const limits={name:120,phone:25,email:254,interest:100,message:3000,nonce:36}
+    for(const [key,max] of Object.entries(limits)){
+      if(typeof d[key]!=='string'||d[key].length>max||d[key].includes('\0'))return reply({},400)
+      d[key]=d[key].trim()
+    }
+    if(!d.name||!d.interest||!/^\+?\d{8,15}$/.test(d.phone.replace(/[ ().-]/g,''))||
+      (d.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email))||
+      !/^[0-9a-f-]{36}$/.test(d.nonce))return reply({},400)
+    const now=Date.now()
+    sql.exec('CREATE TABLE IF NOT EXISTS throttle (key TEXT PRIMARY KEY, until_ms INTEGER, hits INTEGER)')
+    sql.exec('DELETE FROM throttle WHERE until_ms<=?',now)
+    const hits=sql.exec('INSERT INTO throttle VALUES(?,?,1) ON CONFLICT(key) DO UPDATE SET hits=hits+1 RETURNING hits',
+      req.headers.get('X-Rate-Key'),now+600000).one().hits
+    if(hits>10)return reply({},429)
+    sql.exec('INSERT OR IGNORE INTO inquiries(nonce,created,name,phone,email,interest,message,search_text) VALUES(?,?,?,?,?,?,?,?)',
+      d.nonce,now,d.name,d.phone,d.email,d.interest,d.message,[d.name,d.phone,d.email].join(' ').toLowerCase())
+    return reply({ok:true},201)
+  }
   async fetch(req){
     const path=new URL(req.url).pathname
+    if(path.startsWith('/api/inquiries'))return this.inquiries(req)
     if(req.method==='GET')return reply(this.read(path==='/api/live'?'live':'draft'))
     const raw=await req.text()
     if(raw.length>limit)return reply({},413)
@@ -51,8 +100,20 @@ export default {
     const u=new URL(req.url), p=u.pathname
     if(p.startsWith('/api/')){
       const route=req.method+' '+p
+      const submit=route==='POST /api/inquiries'
+      if(p.startsWith('/api/inquiries')&&req.method==='POST'){
+        if(req.headers.get('Origin')!==u.origin||req.headers.get('Content-Type')!=='application/json')return reply({},403)
+        if(!req.headers.has('Content-Length')||Number(req.headers.get('Content-Length'))>24000)return reply({},413)
+      }
+      if(submit){
+        if(!env.ADMIN_PASSWORD||env.ADMIN_PASSWORD.length<16)return reply({},503)
+        const headers=new Headers(req.headers)
+        const digest=await hash(env.ADMIN_PASSWORD+'|'+(req.headers.get('CF-Connecting-IP')||'local'))
+        headers.set('X-Rate-Key',Array.from(new Uint8Array(digest)).join('-'))
+        return env.CONTENT.getByName('private-inquiries').fetch(new Request(req,{headers}))
+      }
       if(route!=='GET /api/live'){
-        if(!['GET /api/draft','POST /api/draft','POST /api/publish'].includes(route))return reply({},404)
+        if(!['GET /api/inquiries/summary','POST /api/inquiries/search','POST /api/inquiries/stage','GET /api/draft','POST /api/draft','POST /api/publish'].includes(route))return reply({},404)
         if(!env.ADMIN_PASSWORD || env.ADMIN_PASSWORD.length<16)return reply({},503)
         // Client sends a SHA-256 digest so Unicode passwords work in HTTP headers.
         const key=Array.from(new Uint8Array(await hash(env.ADMIN_PASSWORD)),b=>b.toString(16).padStart(2,'0')).join('')
@@ -61,7 +122,7 @@ export default {
           req.headers.get('Content-Type')!=='application/json'))return reply({},403)
         if(Number(req.headers.get('Content-Length'))>limit)return reply({},413)
       }
-      return env.CONTENT.getByName('daisyco').fetch(req)
+      return env.CONTENT.getByName(p.startsWith('/api/inquiries')?'private-inquiries':'daisyco').fetch(req)
     }
     if(!['/','/admin','/admin/','/index.html','/script.js','/editor.js','/styles.css'].includes(p))
       return new Response('Not found',{status:404})
