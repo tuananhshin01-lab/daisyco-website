@@ -113,3 +113,15 @@ if (form) {
   })
   show(0)
 })()
+
+;(()=>{
+ const row=document.querySelector('.tourStrip')
+ if(!row)return
+ document.querySelectorAll('.tourNav button').forEach((btn,i)=>btn.onclick=()=>{
+   const step=row.children[1].offsetLeft-row.children[0].offsetLeft
+   const max=row.scrollWidth-row.clientWidth
+   const x=row.scrollLeft
+   const left=i?(x>=max-1?0:x+step):(x<1?max:x-step)
+   row.scrollTo({left,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+ })
+})()

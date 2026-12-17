@@ -110,7 +110,7 @@
   function picture(el,key){
     const set=()=>{
       if(!data.photos[key])return
-      if(el.matches('.frame')){el.querySelector('img').src=data.photos[key];return}
+      if(el.matches('.frame,.plantPhoto')){el.querySelector('img').src=data.photos[key];return}
       el.classList.add('with-photo')
       el.style.backgroundImage=(el.matches('.hero')?'linear-gradient(90deg,#102d27dc,transparent),':'')+'url("'+data.photos[key]+'")'
     }
@@ -127,7 +127,7 @@
         if(!f)return
         if(f.size>12000000)throw Error('Chọn ảnh dưới 12 MB.')
         const img=await createImageBitmap(f), c=document.createElement('canvas')
-        const scale=Math.min(1,(el.matches('.frame')?1600:960)/Math.max(img.width,img.height))
+        const scale=Math.min(1,(el.matches('.frame,.plantPhoto')?1600:960)/Math.max(img.width,img.height))
         c.width=Math.max(1,img.width*scale);c.height=Math.max(1,img.height*scale)
         const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);img.close()
         const photos={...data.photos,[key]:c.toDataURL('image/jpeg',.8)}
@@ -137,6 +137,7 @@
     }
   }
   document.querySelectorAll('.image-panel,.equipment-photo,.product-visual,.knowledge-art').forEach((el,i)=>picture(el,'p'+(i+1)))
+  document.querySelectorAll('.plantPhoto').forEach(el=>picture(el,el.dataset.photo))
   document.querySelectorAll('.hero .frame').forEach((el,i)=>picture(el,'banner'+i))
   const grid=document.querySelector('.product-grid')
   function product(item,i){
