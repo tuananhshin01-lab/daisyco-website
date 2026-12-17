@@ -77,6 +77,10 @@
     el.onclick=e=>{e.preventDefault();e.stopPropagation();update()}
     el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();el.click()}}
   }
+  const defaults=new Map([
+    ['Vui lòng cập nhật số hotline chính thức','0822122153'],
+    ['info@daisyco.vn','nhamaysanxuatmypham@daisycogroup.com']
+  ])
   const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT)
   const nodes=[]
   while(walk.nextNode()){
@@ -94,10 +98,10 @@
     const occurrence=seen.get(source)||0
     seen.set(source,occurrence+1)
     const key='t'+(hash>>>0)+'_'+occurrence
-    if(!admin){if(data.text[key])n.data=n.data.replace(original,()=>data.text[key]);return}
+    if(!admin){if(data.text[key]||defaults.has(original))n.data=n.data.replace(original,()=>data.text[key]||defaults.get(original));return}
     const span=document.createElement('cms-text')
     span.dataset.key=key
-    span.textContent=data.text[key]||original
+    span.textContent=data.text[key]||defaults.get(original)||original
     n.replaceWith(n.data.match(/^\s*/)[0],span,n.data.match(/\s*$/)[0])
     editable(span,()=>dialog('Chỉnh sửa nội dung',[['Văn bản',span.textContent,5000,'area']],'Áp dụng',value=>{
       span.textContent=data.text[key]=value.trim();change()
@@ -161,6 +165,7 @@
     }catch{}
     return ''
   }
+  const socialDefaults={zalo:'0822122153',facebook:'https://www.facebook.com/profile.php?id=61594451340722&locale=vi_VN'}
   const channels=[
     ['Zalo','#0068eb','zalo','Số Zalo hoặc đường dẫn zalo.me',s=>social(s,'zalo.me'),'<b>Zalo</b>'],
     ['Facebook','#1263da','facebook','Đường dẫn facebook.com của công ty',s=>social(s,'facebook.com'),'<path fill="currentColor" d="M14 23V13h3.4l.6-4H14V6.6C14 5.4 14.4 5 16 5h2V1.4c-.7-.2-2-.4-3.2-.4C11.5 1 9.6 3 9.6 6.3V9H6v4h3.6v10Z"/>'],
@@ -204,7 +209,7 @@
     const a=document.createElement('a')
     a.style.setProperty('--tone',color)
     a.innerHTML=art.startsWith('<b>')?art:'<svg aria-hidden="true" viewBox="0 0 24 24">'+art+'</svg>'
-    const value=()=>box?box.textContent.trim():data.text[key]||''
+    const value=()=>box?box.textContent.trim():data.text[key]||socialDefaults[key]||''
     function refresh(){
       const dest=link(value())
       a.href=dest||'#lien-he'
