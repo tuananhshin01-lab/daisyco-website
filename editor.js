@@ -241,10 +241,20 @@
   window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=''}}
   const [add,save,publish,exit]=bar.querySelectorAll('button')
   const inbox=document.createElement('button')
-  inbox.textContent='Thông tin đặt hàng'
-  bar.insertBefore(inbox,add)
+  const header=document.querySelector('.header')
+  header.classList.add('adminHeader')
+  const bell=document.createElement('div')
+  bell.className='orderBell'
+  header.append(bell)
+  bell.append(inbox)
+  inbox.type='button'
+  inbox.title='Thông tin đặt hàng'
+  inbox.setAttribute('aria-label',inbox.title)
+  inbox.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10a7 7 0 1 1 14 0c0 4 2 5 2 7H3c0-2 2-3 2-7ZM10 20a2.3 2.3 0 0 0 4 0M12 2v1"/></svg><span hidden></span>'
+  const badge=inbox.querySelector('span')
+  const orderHash='#thong-tin-dat-hang'
   style.textContent+=`
-    .cmsDialog.orders{width:min(820px,96vw);max-height:90dvh;padding:0;background:#f6f7f3}
+    .cmsDialog.orders{width:100%;max-width:none;height:100dvh;max-height:100dvh;padding:0;border-radius:0;background:#f6f7f3;overscroll-behavior:contain}
     .orders .tools{position:sticky;top:0;padding:16px;background:white;border-bottom:1px solid #dae2dc}
     .orders .row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
     .orders form.row{margin:12px 0}
@@ -261,43 +271,73 @@
   notice.hidden=true
   notice.setAttribute('aria-live','polite')
   style.textContent+=`
-    .cmsBar button[data-new="yes"]{background:#ffe4a8;color:#4c3200}
-    .cmsBar .newInquiry,.orders .newInquiry{background:#164333;color:white;border:0;border-radius:8px;padding:9px 12px;cursor:pointer}
+    .orders .tools,.orders .list,.orders .pages{max-width:980px;margin:auto}
+    .orders .tools{padding-top:24px;z-index:1;box-shadow:0 6px 18px #153c3108}
+    .orders .list{padding-bottom:10px}
+    .orders .row strong{font:700 21px system-ui}
+    .orders .tools [role=status]{color:#476558}
+    .orders article{border-left:4px solid #bdccbd}
+    .orders article:has(option:first-child:checked){border-left-color:#cb8629}
+    .orders article time{font-size:13px;color:#546c61}
+    .orderBell{position:relative;flex:none;margin-left:12px}
+    .orderBell>button:first-child{border:1px solid #cadbcf;background:#eef4eb;color:#173f32;border-radius:50%;width:44px;height:44px;display:grid;place-items:center;cursor:pointer}
+    .orderBell>button:first-child:hover{background:#dbeada}
+    .orderBell span{position:absolute;right:-5px;top:-5px;background:#bb3928;color:#fff;min-width:21px;padding:0 5px;border:2px solid white;border-radius:20px;font:700 12px/18px system-ui}
+    .orderBell .newInquiry{position:absolute;right:0;top:calc(100% + 10px);white-space:nowrap;box-shadow:0 6px 20px #173f3222}
+    @media(max-width:1250px){
+      .adminHeader .menu-toggle{display:block;margin-left:auto}
+      .adminHeader .nav{display:none;position:absolute;inset:100% 0 auto;background:#fbfaf6;padding:16px 5%;flex-direction:column;align-items:stretch;max-height:65dvh;overflow:auto}
+      .adminHeader .nav.open{display:flex}
+    }
+    @media(max-width:440px){.adminHeader .brand small{display:none}.orders .tools{padding:12px}.orders article{margin:8px}}
+    
+    .orderBell .newInquiry,.orders .newInquiry{background:#164333;color:white;border:0;border-radius:8px;padding:9px 12px;cursor:pointer}
   `
   notice.className='newInquiry'
-  bar.prepend(notice)
+  bell.append(notice)
   let latest=null,checking=false,openList=null
   async function checkInbox(){
     if(document.hidden||checking||!token)return
     checking=true
     try{
       const summary=await api('inquiries/summary')
-      inbox.textContent='Thông tin đặt hàng ('+summary.fresh+' mới)'
-      inbox.dataset.new=summary.fresh?'yes':'no'
-      if(latest!==null&&summary.latest>latest){
+      inbox.title='Thông tin đặt hàng · '+summary.fresh+' yêu cầu mới'
+      inbox.setAttribute('aria-label',inbox.title)
+      badge.hidden=!summary.fresh
+      badge.textContent=summary.fresh>99?'99+':String(summary.fresh)
+      if(!summary.fresh)notice.hidden=true
+      if(summary.fresh&&latest!==null&&summary.latest>latest){
         notice.textContent='Có yêu cầu mới · Xem ngay'
         notice.hidden=false
       }
       latest=summary.latest
-    }catch{inbox.textContent='Thông tin đặt hàng · Mất kết nối'}
+    }catch{badge.hidden=false;badge.textContent='!';inbox.title='Thông tin đặt hàng · Mất kết nối';inbox.setAttribute('aria-label',inbox.title)}
     finally{checking=false}
   }
   checkInbox()
   const polling=setInterval(checkInbox,30000)
   document.addEventListener('visibilitychange',checkInbox)
   notice.onclick=()=>{notice.hidden=true;if(openList)openList();else inbox.click()}
-  inbox.onclick=()=>{
+  let activeOrders
+  inbox.onclick=()=>{location.hash=orderHash}
+  function routeOrders(){
+    if(location.hash!==orderHash){activeOrders?.close();return}
+    if(activeOrders)return
     notice.hidden=true
     const box=document.createElement('dialog')
+    activeOrders=box
     box.className='cmsDialog orders'
     box.setAttribute('aria-label','Thông tin đặt hàng')
     box.innerHTML=`<div class="tools">
-      <div class="row"><strong>Thông tin đặt hàng</strong><button type="button">Đóng</button></div>
+      <div class="row"><strong>Thông tin đặt hàng</strong><button type="button">← Quay lại</button></div>
       <form class="row"><input type="search" aria-label="Tìm khách hàng" maxlength="100" placeholder="Tên, điện thoại, email"><button class="primary">Tìm</button><button type="button">Làm mới</button></form>
       <div role="status"></div></div><div class="list"></div>
       <div class="row pages"><button>Trang trước</button><span></span><button>Trang sau</button></div>`
     document.body.append(box)
-    box.onclose=()=>{openList=null;bar.prepend(notice);box.remove()}
+    box.onclose=()=>{
+      if(location.hash===orderHash)history.replaceState(null,'',location.pathname+location.search)
+      activeOrders=null;openList=null;bell.append(notice);box.remove();inbox.focus({preventScroll:true})
+    }
     const [close,search,reload,prev,next]=box.querySelectorAll('button')
     const input=box.querySelector('input'), info=box.querySelector('[role=status]'),list=box.querySelector('.list')
     let page=0,query='',seq=0
@@ -355,6 +395,8 @@
     reload.onclick=openList
     box.showModal();refresh();checkInbox()
   }
+  window.addEventListener('hashchange',routeOrders)
+  routeOrders()
   add.onclick=()=>{
     if(data.items.length>=60)return alert('Đã đạt 60 sản phẩm bổ sung.')
     dialog('Thêm sản phẩm',[['Tên sản phẩm','',120],['Mô tả','',600,'area']],'Thêm', (name,desc)=>{
