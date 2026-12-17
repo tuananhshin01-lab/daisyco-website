@@ -18,6 +18,17 @@ const form = document.getElementById("contactForm");
 if (form) {
   const status=document.getElementById('formStatus')
   const send=form.querySelector('button')
+  const success=document.createElement('dialog')
+  success.setAttribute('aria-labelledby','sentTitle')
+  success.setAttribute('aria-describedby','sentInfo')
+  success.style.cssText='margin:auto;inset:0;border:0;border-radius:22px;padding:32px 24px;width:min(400px,91vw);text-align:center;background:#fbfaf6;color:#173f32;box-shadow:0 22px 80px #102e2940'
+  success.innerHTML=`<style>dialog[aria-labelledby="sentTitle"]::backdrop{background:#0b2923a8;backdrop-filter:blur(4px)}</style>
+    <svg aria-hidden="true" viewBox="0 0 64 64" width="64" height="64"><circle cx="32" cy="32" r="32" fill="#dfeee2"/><path d="m19 32 9 9 17-19" stroke="#236447" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+    <h2 id="sentTitle" style="font-size:28px;margin:16px 0 10px">Gửi thành công!</h2>
+    <p id="sentInfo" style="margin:0 0 22px;font-size:16px;line-height:1.6">DAISYCO đã nhận yêu cầu tư vấn của bạn. Cảm ơn bạn đã liên hệ!</p>
+    <button type="button" class="btn btn-dark" style="width:100%;justify-content:center">Đóng</button>`
+  success.querySelector('button').onclick=()=>success.close()
+  success.onclose=()=>{success.remove();send.focus({preventScroll:true})}
   const hint=status.textContent
   let nonce, pending=false
   form.addEventListener('input',()=>{nonce=null;status.textContent=hint})
@@ -45,6 +56,10 @@ if (form) {
       if(!r.ok||!(await r.json()).ok)throw Error()
       form.reset();nonce=null
       status.textContent='DAISYCO đã nhận yêu cầu của bạn. Cảm ơn bạn đã liên hệ!'
+      if(typeof success.showModal==='function'){
+        document.body.append(success)
+        success.showModal()
+      }
     }catch{
       status.textContent='Chưa xác nhận được yêu cầu. Vui lòng thử lại hoặc gọi hotline.'
     }finally{
