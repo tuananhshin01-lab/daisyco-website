@@ -240,6 +240,89 @@
   document.body.append(bar);document.body.style.paddingBottom='155px'
   window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=''}}
   const [add,save,publish,exit]=bar.querySelectorAll('button')
+  const inbox=document.createElement('button')
+  inbox.textContent='Thông tin đặt hàng'
+  bar.insertBefore(inbox,add)
+  style.textContent+=`
+    .cmsDialog.orders{width:min(820px,96vw);max-height:90dvh;padding:0;background:#f6f7f3}
+    .orders .tools{position:sticky;top:0;padding:16px;background:white;border-bottom:1px solid #dae2dc}
+    .orders .row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+    .orders form.row{margin:12px 0}
+    .orders input{flex:1;min-width:110px;padding:9px}
+    .orders article{background:white;margin:14px;border-radius:12px;padding:16px;overflow-wrap:anywhere;border:1px solid #dde6de}
+    .orders article h3{font:600 17px system-ui;margin:8px 0;color:#163e31}
+    .orders select{font:inherit;color:#144736;background:#e3efe7;border:0;border-radius:8px;padding:8px}
+    .orders article a{color:#175d49;text-decoration:underline;margin-right:14px}
+    .orders article p{white-space:pre-wrap;font:14px/1.55 system-ui;margin:8px 0}
+    .orders button:disabled{opacity:.45}
+    .orders .pages{padding:12px 16px}
+  `
+  inbox.onclick=()=>{
+    const box=document.createElement('dialog')
+    box.className='cmsDialog orders'
+    box.setAttribute('aria-label','Thông tin đặt hàng')
+    box.innerHTML=`<div class="tools">
+      <div class="row"><strong>Thông tin đặt hàng</strong><button type="button">Đóng</button></div>
+      <form class="row"><input type="search" aria-label="Tìm khách hàng" maxlength="100" placeholder="Tên, điện thoại, email"><button class="primary">Tìm</button><button type="button">Làm mới</button></form>
+      <div role="status"></div></div><div class="list"></div>
+      <div class="row pages"><button>Trang trước</button><span></span><button>Trang sau</button></div>`
+    document.body.append(box)
+    box.onclose=()=>box.remove()
+    const [close,search,reload,prev,next]=box.querySelectorAll('button')
+    const input=box.querySelector('input'), info=box.querySelector('[role=status]'),list=box.querySelector('.list')
+    let page=0,query='',seq=0
+    close.onclick=()=>box.close()
+    function card(row){
+      const el=document.createElement('article')
+      el.innerHTML=`<div class="row"><time></time><select aria-label="Trạng thái yêu cầu">
+        <option>Mới</option><option>Đã liên hệ</option><option>Đã xử lý</option></select></div>
+        <h3></h3><a></a><a></a><p></p><p></p><output role="alert"></output>`
+      el.querySelector('time').textContent='#'+row.id+' · '+new Date(row.created).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})
+      el.querySelector('h3').textContent=row.name
+      const [call,email]=el.querySelectorAll('a')
+      call.href=tel(row.phone);call.textContent=row.phone
+      if(row.email){email.textContent=row.email;if(mail(row.email))email.href=mail(row.email)}
+      const [topic,body]=el.querySelectorAll('p')
+      topic.textContent='Nhu cầu · '+row.interest
+      body.textContent=row.message||'Không có lời nhắn'
+      const select=el.querySelector('select')
+      select.selectedIndex=row.stage
+      select.onchange=async()=>{
+        const stage=select.selectedIndex
+        select.disabled=true
+        try{
+          await api('inquiries/stage',{id:row.id,stage})
+          row.stage=stage
+          if(box.open)await refresh(false)
+        }catch{
+          select.selectedIndex=row.stage
+          el.querySelector('output').textContent='Chưa lưu được trạng thái. Hãy thử lại.'
+        }finally{select.disabled=false}
+      }
+      return el
+    }
+    async function refresh(scroll=true){
+      const current=++seq
+      info.textContent='Đang tải yêu cầu…'
+      prev.disabled=next.disabled=true
+      try{
+        const res=await api('inquiries/search',{page,q:query})
+        if(seq!==current||!box.open)return
+        info.textContent=res.total?res.total+' yêu cầu tư vấn · '+res.fresh+' mới · Giờ Việt Nam':'Không có yêu cầu phù hợp.'
+        list.replaceChildren(...res.rows.map(card))
+        prev.disabled=!page;next.disabled=(page+1)*15>=res.total
+        box.querySelector('.pages span').textContent='Trang '+(page+1)+' / '+Math.max(1,Math.ceil(res.total/15))
+        if(scroll)box.scrollTop=0
+      }catch{
+        if(seq===current){list.replaceChildren();info.textContent='Không tải được yêu cầu. Thử làm mới hoặc đăng nhập lại.'}
+      }
+    }
+    box.querySelector('form').onsubmit=e=>{e.preventDefault();query=input.value.trim();page=0;refresh()}
+    reload.onclick=()=>{query=input.value='';page=0;refresh()}
+    prev.onclick=()=>{page--;refresh()}
+    next.onclick=()=>{page++;refresh()}
+    box.showModal();refresh()
+  }
   add.onclick=()=>{
     if(data.items.length>=60)return alert('Đã đạt 60 sản phẩm bổ sung.')
     dialog('Thêm sản phẩm',[['Tên sản phẩm','',120],['Mô tả','',600,'area']],'Thêm', (name,desc)=>{
