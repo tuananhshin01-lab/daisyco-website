@@ -257,7 +257,38 @@
     .orders button:disabled{opacity:.45}
     .orders .pages{padding:12px 16px}
   `
+  const notice=document.createElement('button')
+  notice.hidden=true
+  notice.setAttribute('aria-live','polite')
+  style.textContent+=`
+    .cmsBar button[data-new="yes"]{background:#ffe4a8;color:#4c3200}
+    .cmsBar .newInquiry,.orders .newInquiry{background:#164333;color:white;border:0;border-radius:8px;padding:9px 12px;cursor:pointer}
+    .orders .mailState{margin-top:12px;color:#535e56;font:13px system-ui}
+  `
+  notice.className='newInquiry'
+  bar.prepend(notice)
+  let latest=null,checking=false,openList=null
+  async function checkInbox(){
+    if(document.hidden||checking||!token)return
+    checking=true
+    try{
+      const summary=await api('inquiries/summary')
+      inbox.textContent='Thông tin đặt hàng ('+summary.fresh+' mới)'
+      inbox.dataset.new=summary.fresh?'yes':'no'
+      if(latest!==null&&summary.latest>latest){
+        notice.textContent='Có yêu cầu mới · Xem ngay'
+        notice.hidden=false
+      }
+      latest=summary.latest
+    }catch{inbox.textContent='Thông tin đặt hàng · Mất kết nối'}
+    finally{checking=false}
+  }
+  checkInbox()
+  const polling=setInterval(checkInbox,30000)
+  document.addEventListener('visibilitychange',checkInbox)
+  notice.onclick=()=>{notice.hidden=true;if(openList)openList();else inbox.click()}
   inbox.onclick=()=>{
+    notice.hidden=true
     const box=document.createElement('dialog')
     box.className='cmsDialog orders'
     box.setAttribute('aria-label','Thông tin đặt hàng')
@@ -267,12 +298,14 @@
       <div role="status"></div></div><div class="list"></div>
       <div class="row pages"><button>Trang trước</button><span></span><button>Trang sau</button></div>`
     document.body.append(box)
-    box.onclose=()=>box.remove()
+    box.onclose=()=>{openList=null;bar.prepend(notice);box.remove()}
     const [close,search,reload,prev,next]=box.querySelectorAll('button')
     const input=box.querySelector('input'), info=box.querySelector('[role=status]'),list=box.querySelector('.list')
     let page=0,query='',seq=0
     close.onclick=()=>box.close()
-    function card(row){
+    const mailInfo=document.createElement('div')
+    box.querySelector('.tools').append(mailInfo,notice)
+    function card(row,configured){
       const el=document.createElement('article')
       el.innerHTML=`<div class="row"><time></time><select aria-label="Trạng thái yêu cầu">
         <option>Mới</option><option>Đã liên hệ</option><option>Đã xử lý</option></select></div>
@@ -292,13 +325,28 @@
         select.disabled=true
         try{
           await api('inquiries/stage',{id:row.id,stage})
-          row.stage=stage
+          row.stage=stage;checkInbox()
           if(box.open)await refresh(false)
         }catch{
           select.selectedIndex=row.stage
           el.querySelector('output').textContent='Chưa lưu được trạng thái. Hãy thử lại.'
         }finally{select.disabled=false}
       }
+      const delivery=document.createElement('div')
+      delivery.className='mailState'
+      delivery.textContent=row.mail===1?'Email · Dịch vụ đã tiếp nhận':row.mail===2?'Email · Gửi lỗi':
+        row.mail===null?'Email · Không có thông báo':configured?'Email · Đang chờ gửi':'Email · Chờ cấu hình'
+      if(row.mail===2&&configured){
+        const retry=document.createElement('button')
+        retry.textContent='Gửi lại thông báo'
+        retry.onclick=async()=>{
+          retry.disabled=true
+          try{await api('inquiries/retry',{id:row.id});await refresh(false)}
+          catch{retry.disabled=false;el.querySelector('output').textContent='Chưa gửi lại được.'}
+        }
+        delivery.append(' ',retry)
+      }
+      el.append(delivery)
       return el
     }
     async function refresh(scroll=true){
@@ -309,7 +357,8 @@
         const res=await api('inquiries/search',{page,q:query})
         if(seq!==current||!box.open)return
         info.textContent=res.total?res.total+' yêu cầu tư vấn · '+res.fresh+' mới · Giờ Việt Nam':'Không có yêu cầu phù hợp.'
-        list.replaceChildren(...res.rows.map(card))
+        mailInfo.textContent=res.configured?'':'Chưa cấu hình RESEND_API_KEY. Yêu cầu vẫn được lưu.'
+        list.replaceChildren(...res.rows.map(row=>card(row,res.configured)))
         prev.disabled=!page;next.disabled=(page+1)*15>=res.total
         box.querySelector('.pages span').textContent='Trang '+(page+1)+' / '+Math.max(1,Math.ceil(res.total/15))
         if(scroll)box.scrollTop=0
@@ -318,10 +367,11 @@
       }
     }
     box.querySelector('form').onsubmit=e=>{e.preventDefault();query=input.value.trim();page=0;refresh()}
-    reload.onclick=()=>{query=input.value='';page=0;refresh()}
     prev.onclick=()=>{page--;refresh()}
     next.onclick=()=>{page++;refresh()}
-    box.showModal();refresh()
+    openList=()=>{query=input.value='';page=0;refresh();checkInbox()}
+    reload.onclick=openList
+    box.showModal();refresh();checkInbox()
   }
   add.onclick=()=>{
     if(data.items.length>=60)return alert('Đã đạt 60 sản phẩm bổ sung.')
@@ -343,6 +393,6 @@
   save.onclick=()=>send('draft');publish.onclick=()=>send('publish')
   exit.onclick=()=>{
     if(dirty&&!confirm('Bỏ thay đổi chưa lưu?'))return
-    dirty=false;token='';location.replace('/')
+    clearInterval(polling);dirty=false;token='';location.replace('/')
   }
 })()
