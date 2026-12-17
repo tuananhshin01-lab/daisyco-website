@@ -263,7 +263,6 @@
   style.textContent+=`
     .cmsBar button[data-new="yes"]{background:#ffe4a8;color:#4c3200}
     .cmsBar .newInquiry,.orders .newInquiry{background:#164333;color:white;border:0;border-radius:8px;padding:9px 12px;cursor:pointer}
-    .orders .mailState{margin-top:12px;color:#535e56;font:13px system-ui}
   `
   notice.className='newInquiry'
   bar.prepend(notice)
@@ -303,9 +302,8 @@
     const input=box.querySelector('input'), info=box.querySelector('[role=status]'),list=box.querySelector('.list')
     let page=0,query='',seq=0
     close.onclick=()=>box.close()
-    const mailInfo=document.createElement('div')
-    box.querySelector('.tools').append(mailInfo,notice)
-    function card(row,configured){
+    box.querySelector('.tools').append(notice)
+    function card(row){
       const el=document.createElement('article')
       el.innerHTML=`<div class="row"><time></time><select aria-label="Trạng thái yêu cầu">
         <option>Mới</option><option>Đã liên hệ</option><option>Đã xử lý</option></select></div>
@@ -332,21 +330,6 @@
           el.querySelector('output').textContent='Chưa lưu được trạng thái. Hãy thử lại.'
         }finally{select.disabled=false}
       }
-      const delivery=document.createElement('div')
-      delivery.className='mailState'
-      delivery.textContent=row.mail===1?'Email · Dịch vụ đã tiếp nhận':row.mail===2?'Email · Gửi lỗi':
-        row.mail===null?'Email · Không có thông báo':configured?'Email · Đang chờ gửi':'Email · Chờ cấu hình'
-      if(row.mail===2&&configured){
-        const retry=document.createElement('button')
-        retry.textContent='Gửi lại thông báo'
-        retry.onclick=async()=>{
-          retry.disabled=true
-          try{await api('inquiries/retry',{id:row.id});await refresh(false)}
-          catch{retry.disabled=false;el.querySelector('output').textContent='Chưa gửi lại được.'}
-        }
-        delivery.append(' ',retry)
-      }
-      el.append(delivery)
       return el
     }
     async function refresh(scroll=true){
@@ -357,8 +340,7 @@
         const res=await api('inquiries/search',{page,q:query})
         if(seq!==current||!box.open)return
         info.textContent=res.total?res.total+' yêu cầu tư vấn · '+res.fresh+' mới · Giờ Việt Nam':'Không có yêu cầu phù hợp.'
-        mailInfo.textContent=res.configured?'':'Chưa cấu hình RESEND_API_KEY. Yêu cầu vẫn được lưu.'
-        list.replaceChildren(...res.rows.map(row=>card(row,res.configured)))
+        list.replaceChildren(...res.rows.map(card))
         prev.disabled=!page;next.disabled=(page+1)*15>=res.total
         box.querySelector('.pages span').textContent='Trang '+(page+1)+' / '+Math.max(1,Math.ceil(res.total/15))
         if(scroll)box.scrollTop=0
