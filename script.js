@@ -125,3 +125,21 @@ if (form) {
    row.scrollTo({left,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
  })
 })()
+
+;(()=>{
+ const rail=document.getElementById('dcRail')
+ if(!rail)return
+ function move(dir){
+  const step=rail.children[1].offsetLeft-rail.children[0].offsetLeft
+  const max=rail.scrollWidth-rail.clientWidth,x=rail.scrollLeft
+  const left=dir>0?(x>=max-1?0:x+step):(x<=1?max:Math.floor((x-1)/step)*step)
+  rail.scrollTo({left,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+ }
+ document.querySelectorAll('.dcControls button').forEach((button,i)=>button.onclick=()=>move(i?1:-1))
+ rail.addEventListener('keydown',e=>{
+  if(e.target===rail&&['ArrowLeft','ArrowRight'].includes(e.key)){
+   e.preventDefault()
+   move(e.key==='ArrowRight'?1:-1)
+  }
+ })
+})()
