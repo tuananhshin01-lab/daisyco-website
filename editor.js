@@ -85,7 +85,7 @@
   const nodes=[]
   while(walk.nextNode()){
     const n=walk.currentNode
-    if(n.textContent.trim()&&!n.parentElement.closest('script,style,button,textarea,select,#year,#formStatus,.process-icon'))nodes.push(n)
+    if(n.textContent.trim()&&!n.parentElement.closest('script,style,button,textarea,select,#year,#formStatus,.section-index,.process-icon'))nodes.push(n)
   }
   // Anchor overrides to the source text so inserting a section can't shift all edits.
   const seen=new Map()
