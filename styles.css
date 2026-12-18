@@ -116,3 +116,37 @@
 .dcServices p{font:16px/1.65 Arial,sans-serif;margin:0;color:#465b51}
 @media(max-width:1000px){#dcRail article{flex-basis:calc(50% - 12px)}.dcServices em{display:block}}
 @media(max-width:650px){#dcRail{gap:16px}#dcRail article{flex-basis:89%}.dcServices{position:relative;padding-bottom:106px}.dcControls{position:absolute;bottom:36px;left:6%}}
+
+.products .product-visual.with-photo{height:auto;background:white;display:block}
+.product-visual.with-photo img{width:100%;height:auto;object-fit:contain;display:block}
+.product-card.hasPack{position:relative;cursor:pointer}
+.openPack{display:block;margin:15px 20px 0;background:none;border:0;padding:5px 0;color:#20523e;font:600 14px Arial;cursor:pointer}
+.openPack:after{content:'';position:absolute;inset:0}
+.openPack:focus-visible:after{outline:3px solid #b59a68}
+.packView{width:min(94vw,1150px);max-width:96vw;max-height:94dvh;border:0;border-radius:18px;padding:0;background:white;color:#173f32;box-sizing:border-box;overscroll-behavior:contain}
+.packView::backdrop{background:#0b251fcc}
+.packView .packHead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 5%;background:#fbfaf6}
+.packView h2{font:normal clamp(22px,3vw,38px)/1.18 Georgia,serif;letter-spacing:normal;margin:0;color:#173f32}
+.packView .packName{font:15px Arial;margin:8px 0 0;color:#456151}
+.packHead button{border:1px solid #cad5ce;border-radius:50%;width:44px;height:44px;flex:none;background:white;color:#173f32;font:26px Arial;cursor:pointer}
+.packView img{display:block;width:100%;max-height:65dvh;object-fit:contain}
+.packView a{color:#173f32;display:block;padding:14px;text-align:center;font:15px Arial}
+html:has(.packView[open]){overflow:hidden}
+
+#san-pham{background:#f4f1e8;padding:clamp(38px,5vw,78px) 7%;color:#173f32}
+.kalHead,.kalBtns{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.kalHead{margin-bottom:30px;align-items:end}
+.kalTag{letter-spacing:.16em;font:600 11px Arial;color:#736039}
+.kalHead h2{font:normal clamp(32px,4vw,62px)/1.12 Georgia,serif;margin:12px 0 0;letter-spacing:-.03em}
+.kalHead em{color:#887041}
+.kalBtns button{border:1px solid #173f32;border-radius:50%;color:#173f32;background:transparent;cursor:pointer;width:45px;height:45px;font:22px Arial}
+.kalBtns button:last-child,.kalBtns button:hover{background:#173f32;color:white}
+#kalRail{display:flex;gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:20px;scrollbar-width:thin;scrollbar-color:#997c49 #deded2;position:relative}
+#kalRail .product-card{flex:0 0 calc(50% - 12px);min-width:0;scroll-snap-align:start;background:#fffefa;border-radius:16px;overflow:hidden;position:relative;padding:0 0 19px}
+#kalRail .product-visual.with-photo{background:white;display:block;aspect-ratio:1;height:auto}
+#kalRail .product-visual.with-photo:before,#kalRail .product-visual.with-photo:after{display:none}
+#kalRail .product-visual img{width:100%;height:100%;object-fit:contain;display:block}
+#kalRail h3{margin:18px 20px 0;font:normal clamp(23px,2.2vw,34px)/1.25 Georgia,serif;color:#173f32}
+#kalRail .openPack{margin-top:6px}
+#kalRail .openPack:after{z-index:1;outline-offset:-4px}
+@media(max-width:720px){#kalRail .product-card{flex-basis:100%}.kalBtns button{width:38px;height:38px}.kalHead em{display:block}.kalTag{font-size:10px}}

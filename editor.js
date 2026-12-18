@@ -110,6 +110,13 @@
   function picture(el,key){
     const set=()=>{
       if(!data.photos[key])return
+      if(el.matches('.product-visual')){
+        el.classList.add('with-photo')
+        let img=el.querySelector('img')
+        if(!img){img=new Image();img.alt='';el.prepend(img)}
+        img.src=data.photos[key]
+        return
+      }
       if(el.matches('.frame,.plantPhoto')){el.querySelector('img').src=data.photos[key];return}
       el.classList.add('with-photo')
       el.style.backgroundImage=(el.matches('.hero')?'linear-gradient(90deg,#102d27dc,transparent),':'')+'url("'+data.photos[key]+'")'
@@ -136,7 +143,7 @@
       }catch(e){alert(e.message)}
     }
   }
-  document.querySelectorAll('.image-panel,.equipment-photo,.product-visual,.knowledge-art').forEach((el,i)=>picture(el,'p'+(i+1)))
+  document.querySelectorAll('.image-panel,.equipment-photo,.product-visual,.knowledge-art').forEach((el,i)=>picture(el,el.dataset.cover||'p'+(i+1)))
   document.querySelectorAll('.plantPhoto').forEach(el=>picture(el,el.dataset.photo))
   document.querySelectorAll('.hero .frame').forEach((el,i)=>picture(el,'banner'+i))
   const grid=document.querySelector('.product-grid')

@@ -143,3 +143,53 @@ if (form) {
   }
  })
 })()
+
+;(()=>{
+ if(location.pathname.startsWith('/admin'))return
+ const cards=document.querySelectorAll('#san-pham .product-card[data-pack]')
+ if(!cards.length)return
+ const popup=document.createElement('dialog')
+ popup.className='packView'
+ popup.setAttribute('aria-labelledby','packHeading')
+ popup.innerHTML='<div class="packHead"><div><h2 id="packHeading">Thiết kế bao bì sản phẩm</h2><p class="packName"></p></div><button type="button" aria-label="Đóng" autofocus>×</button></div><img alt=""><a target="_blank" rel="noopener">Xem ảnh gốc để phóng to ↗</a>'
+ document.body.append(popup)
+ popup.querySelector('button').onclick=()=>popup.close()
+ popup.onclick=e=>{
+  const b=popup.getBoundingClientRect()
+  if(e.target===popup&&(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom))popup.close()
+ }
+ const img=popup.querySelector('img')
+ popup.onclose=()=>img.removeAttribute('src')
+ cards.forEach(card=>{
+  const button=document.createElement('button')
+  button.className='openPack'
+  button.type='button'
+  button.textContent='Xem thiết kế bao bì ↗'
+  button.setAttribute('aria-haspopup','dialog')
+  button.setAttribute('aria-label','Xem thiết kế bao bì '+card.dataset.pack)
+  card.classList.add('hasPack')
+  card.append(button)
+  button.onclick=()=>{
+   popup.querySelector('.packName').textContent=card.dataset.pack
+   img.alt='Thiết kế bao bì '+card.dataset.pack
+   img.src=popup.querySelector('a').href=card.dataset.art
+   popup.showModal()
+   popup.scrollTop=0
+  }
+ })
+})()
+
+;(()=>{
+ const rail=document.getElementById('kalRail')
+ if(!rail)return
+ function move(d){
+  const step=rail.children[1].getBoundingClientRect().left-rail.children[0].getBoundingClientRect().left
+  const max=rail.scrollWidth-rail.clientWidth,x=rail.scrollLeft
+  const left=d>0&&x>=max-2?0:d<0&&x<2?max:x+d*step
+  rail.scrollTo({left,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+ }
+ document.querySelectorAll('.kalBtns button').forEach((b,i)=>b.onclick=()=>move(i?1:-1))
+ rail.addEventListener('keydown',e=>{
+  if(e.target===rail&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();move(e.key==='ArrowRight'?1:-1)}
+ })
+})()
