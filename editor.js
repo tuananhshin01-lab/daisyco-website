@@ -96,7 +96,7 @@
     for(const c of source)hash=Math.imul(hash^c.codePointAt(0),16777619)
     const occurrence=seen.get(source)||0
     seen.set(source,occurrence+1)
-    const key=n.parentElement.dataset.textKey||'t'+(hash>>>0)+'_'+occurrence
+    const key='t'+(hash>>>0)+'_'+occurrence
     if(!admin){if(data.text[key]||defaults.has(original))n.data=n.data.replace(original,()=>data.text[key]||defaults.get(original));return}
     const span=document.createElement('cms-text')
     span.dataset.key=key
