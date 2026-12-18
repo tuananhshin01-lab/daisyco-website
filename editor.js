@@ -78,7 +78,6 @@
     el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();el.click()}}
   }
   const defaults=new Map([
-    ['Vui lòng cập nhật số hotline chính thức','0822122153'],
     ['info@daisyco.vn','nhamaysanxuatmypham@daisycogroup.com']
   ])
   const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT)
@@ -97,7 +96,7 @@
     for(const c of source)hash=Math.imul(hash^c.codePointAt(0),16777619)
     const occurrence=seen.get(source)||0
     seen.set(source,occurrence+1)
-    const key='t'+(hash>>>0)+'_'+occurrence
+    const key=n.parentElement.dataset.textKey||'t'+(hash>>>0)+'_'+occurrence
     if(!admin){if(data.text[key]||defaults.has(original))n.data=n.data.replace(original,()=>data.text[key]||defaults.get(original));return}
     const span=document.createElement('cms-text')
     span.dataset.key=key
