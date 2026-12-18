@@ -184,21 +184,71 @@ if (form) {
  if(!section)return
  const modal=section.querySelector('dialog'), photo=modal.querySelector('img')
  const [close,prev,next]=modal.querySelectorAll('button')
+ const rail=section.querySelector('.designGrid')
+ const [back,forward]=section.querySelectorAll('.railNav button')
+ function update(){
+   back.disabled=rail.scrollLeft<=1
+   forward.disabled=rail.scrollWidth-rail.clientWidth-rail.scrollLeft<=1
+ }
+ function move(dir){
+   const step=rail.children[1].offsetLeft-rail.children[0].offsetLeft
+   rail.scrollBy({left:dir*step,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+ }
+ back.onclick=()=>move(-1)
+ forward.onclick=()=>move(1)
+ rail.addEventListener('scroll',update)
+ new ResizeObserver(update).observe(rail)
+ const details={
+  702:['Chai trong với nắp ánh vàng. Phần nhãn sáng màu để lộ màu dung dịch bên trong.','Chai nắp trụ','Trắng kem và vàng ánh kim','BC01'],
+  707:['Hũ thấp, miệng rộng với nắp vàng nổi bật. Họa tiết hoa trên nhãn tạo điểm nhấn cho dòng kem dưỡng.','Hũ nắp tròn','Trắng, hồng và vàng','C01 · 30 g'],
+  710:['Thân tuýp đặt đứng với phần nắp ở đáy. Chữ vàng nổi bật trên nền tím nhạt.','Tuýp nắp đáy','Tím pastel và vàng','B2'],
+  717:['Hai phương án nhãn cho dòng tinh chất. Mẫu B5 dùng sắc hồng, mẫu vitamin C dùng hình lát cam trên nền sáng.','Chai nhỏ giọt','Hồng hoặc cam','B5 · 100 ml / Vitamin C · 30 ml'],
+  723:['Hai cách phối màu trên nền tuýp trắng. Chi tiết màu ở mặt trước giúp phân biệt từng phiên bản.','Tuýp nắp đáy','Trắng phối xanh hoặc cam'],
+  726:['Thân chai hình trụ với đầu xịt và nắp bảo vệ. Nền xanh gợi liên tưởng đến nước và mùa hè.','Chai xịt có nắp','Xanh biển và trắng'],
+  731:['Mẫu chai sữa rửa tay với vòi nhấn trắng. Thân trong để lộ màu sản phẩm, nhãn kết hợp hình hoa và lá.','Chai vòi nhấn','Vàng và xanh lá'],
+  732:['Hai chai cùng phong cách nhãn thực vật. Bố cục dọc giúp giữ nhận diện chung trên hai kích cỡ.','Bộ chai có nắp bảo vệ','Trắng và xanh lá'],
+  736:['Hũ kem và hai chai đứng dùng chung kiểu chữ, họa tiết lá và đường viền ánh kim.','Một hũ và hai chai','Trắng, xanh lá và vàng']
+ }
+ const thumbs=modal.querySelector('.designThumbs')
  let images=[],index=0,name=''
  function show(i){
    index=(i+images.length)%images.length
    photo.src=images[index]
    photo.alt=name+' – mẫu tham khảo '+(index+1)
    modal.querySelector('span').textContent=(index+1)+' / '+images.length
+   Array.from(thumbs.children).forEach((el,n)=>el.setAttribute('aria-pressed',String(index===n)))
  }
- section.querySelectorAll('[data-images]').forEach(card=>{
+ rail.querySelectorAll('[data-images]').forEach(card=>{
    card.onclick=()=>{
      images=card.dataset.images.split(' ')
      name=card.querySelector('span').textContent
+     const [desc,form,color,spec]=details[images[0].match(/\d+/)[0]]
      modal.querySelector('h2').textContent=name
-     prev.hidden=next.hidden=images.length===1
+     modal.querySelector('.designDesc').textContent=desc
+     const list=modal.querySelector('dl')
+     list.replaceChildren()
+     for(const [label,value] of [['Kiểu bao bì',form],['Màu chủ đạo',color],['Theo catalogue',spec]]){
+       if(!value)continue
+       const dt=document.createElement('dt'),dd=document.createElement('dd')
+       dt.textContent=label
+       dd.textContent=value
+       list.append(dt,dd)
+     }
+     thumbs.replaceChildren()
+     if(images.length>1)images.forEach((src,i)=>{
+       const btn=document.createElement('button'),img=new Image()
+       btn.type='button'
+       btn.setAttribute('aria-label','Xem ảnh '+(i+1))
+       img.src=src
+       img.alt=''
+       btn.append(img)
+       btn.onclick=()=>show(i)
+       thumbs.append(btn)
+     })
+     prev.parentElement.hidden=images.length===1
      show(0)
      modal.showModal()
+     modal.scrollTop=0
    }
  })
  prev.onclick=()=>show(index-1)
