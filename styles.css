@@ -248,3 +248,37 @@ html:has(.packView[open]){overflow:hidden}
 .designInfo dd{font-weight:bold}
 .packView .designInfo a{background:#194734;color:white;border-radius:30px;margin-top:20px}
 @media(max-width:760px){.designGrid button{flex-basis:74%}.designSplit{grid-template-columns:100%}.designPhotos{padding:16px}.designPhotos>img{height:33dvh}.designInfo{padding:24px}.designInfo dl{font-size:14px}}
+
+/* Reading styles scoped to copy, leaving display typography intact. */
+:root{--dc-copy:"DM Sans","Segoe UI",Arial,sans-serif;--dc-text:#243e34}
+main :is(section,.dcFaq) p:not([class]),main .sampleNote,main .designDesc,main .oem-copy ul,
+main .designInfo dl,main .packView .packName{
+ font-family:var(--dc-copy);font-size:clamp(16px,1.15vw,18px);
+ line-height:1.75;font-weight:500;letter-spacing:normal;color:var(--dc-text);
+ text-wrap:pretty;overflow-wrap:break-word
+}
+main :is(.factory,.visit,.blog,.oem-side) p:not([class]){color:#f7faf6}
+main .dcPost>div>p:not([class]){max-width:72ch;line-height:1.85}
+main .hero .hero-lead{font:500 clamp(16px,1.2vw,19px)/1.65 var(--dc-copy);color:white;text-shadow:0 1px 4px #092016cc}
+main .values-strip div{font-size:14px;font-weight:500;line-height:1.5}
+main .oem-copy li+li{margin-top:7px}
+main .experts small,main .form-hint,main .contact-detail small,main .contact-form label,
+main .knowledge-grid small,main .small-note{
+ font-family:var(--dc-copy);font-size:14px;line-height:1.6;letter-spacing:.015em;color:#394e44
+}
+main .contact-detail b,main .contact-form :is(input,select,textarea){
+ font:500 16px/1.5 var(--dc-copy);color:#182e25;min-width:0;max-width:100%
+}
+main .contact-form ::placeholder{opacity:1;color:#56675f}
+main .contact-form label,main .contact-detail small{font-weight:700}
+main .dcRefs{font:500 14px/1.7 var(--dc-copy);overflow-wrap:anywhere}
+main .dcPost .dcRefs{color:#f4f7f3}
+.footer p,.footer-links a,.footer>small{font:500 14px/1.7 var(--dc-copy);color:#edf4ee}
+.footer>small{font-size:13px}
+.topline{font-size:11px;letter-spacing:.075em;min-height:30px;height:auto;color:#f6faf6}
+@media(max-width:520px){
+ main .values-strip div{font-size:13px;gap:6px}
+ main .contact-form{padding:24px 18px;min-width:0}
+ main .designInfo dl{font-size:15px}
+ .topline{font-size:10px;letter-spacing:.04em}
+}
