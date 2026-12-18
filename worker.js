@@ -27,9 +27,10 @@ export class Content extends DurableObject {
       id INTEGER PRIMARY KEY AUTOINCREMENT, nonce TEXT UNIQUE, created INTEGER,
       name TEXT, phone TEXT, email TEXT, interest TEXT, message TEXT, search_text TEXT, stage INTEGER DEFAULT 0)`)
     const u=new URL(req.url)
+    sql.exec('CREATE TABLE IF NOT EXISTS inbox_seen (slot INTEGER PRIMARY KEY, last_id INTEGER NOT NULL)')
     if(u.pathname==='/api/inquiries/summary'){
       sql.exec('CREATE INDEX IF NOT EXISTS by_stage ON inquiries(stage)')
-      return reply(sql.exec('SELECT (SELECT count(*) FROM inquiries WHERE stage=0) fresh, coalesce(max(id),0) latest FROM inquiries').one())
+      return reply(sql.exec('SELECT (SELECT count(*) FROM inquiries WHERE stage=0 AND id>coalesce((SELECT last_id FROM inbox_seen WHERE slot=1),0)) fresh, coalesce(max(id),0) latest FROM inquiries').one())
     }
     if(u.pathname==='/api/inquiries/search'){
       const filterData=await req.json().catch(()=>null)
@@ -41,6 +42,10 @@ export class Content extends DurableObject {
       const rows=sql.exec('SELECT id,created,name,phone,email,interest,message,stage FROM inquiries'+filter+
         ' ORDER BY id DESC LIMIT 15 OFFSET ?',q,page*15).toArray()
       const counts=sql.exec('SELECT count(*) total, count(*) FILTER(WHERE stage=0) fresh FROM inquiries'+filter,q).one()
+      // Only acknowledge the newest unfiltered list, independently of processing stage.
+      if(filterData.markSeen===true && page===0 && !q && rows.length){
+        sql.exec('INSERT INTO inbox_seen VALUES(1,?) ON CONFLICT(slot) DO UPDATE SET last_id=max(last_id,excluded.last_id)',rows[0].id)
+      }
       return reply({...counts,rows})
     }
     let d

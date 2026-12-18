@@ -305,12 +305,25 @@
   notice.className='newInquiry'
   bell.append(notice)
   let latest=null,checking=false,openList=null
+  let seenThrough=0
+  function clearBell(){
+    badge.hidden=true
+    badge.textContent=''
+    notice.hidden=true
+    inbox.title='Thông tin đặt hàng'
+    inbox.setAttribute('aria-label',inbox.title)
+  }
   async function checkInbox(){
     if(document.hidden||checking||!token)return
     checking=true
     try{
       const summary=await api('inquiries/summary')
-      inbox.title='Thông tin đặt hàng · '+summary.fresh+' yêu cầu mới'
+      if(summary.latest<=seenThrough || !summary.fresh){
+        latest=Math.max(seenThrough,summary.latest)
+        clearBell()
+        return
+      }
+      inbox.title='Thông tin đặt hàng · '+summary.fresh+' thông báo chưa xem'
       inbox.setAttribute('aria-label',inbox.title)
       badge.hidden=!summary.fresh
       badge.textContent=summary.fresh>99?'99+':String(summary.fresh)
@@ -386,9 +399,17 @@
       info.textContent='Đang tải yêu cầu…'
       prev.disabled=next.disabled=true
       try{
-        const res=await api('inquiries/search',{page,q:query})
+        const res=await api('inquiries/search',{page,q:query,markSeen:scroll&&!page&&!query})
         if(seq!==current||!box.open)return
-        info.textContent=res.total?res.total+' yêu cầu tư vấn · '+res.fresh+' mới · Giờ Việt Nam':'Không có yêu cầu phù hợp.'
+        if(scroll&&!page&&!query){
+          seenThrough=Math.max(seenThrough,res.rows[0]?.id||0)
+          if(latest===null||latest<=seenThrough){
+            latest=seenThrough
+            clearBell()
+          }
+          checkInbox()
+        }
+        info.textContent=res.total?res.total+' yêu cầu tư vấn · '+res.fresh+' ở trạng thái Mới · Giờ Việt Nam':'Không có yêu cầu phù hợp.'
         list.replaceChildren(...res.rows.map(card))
         prev.disabled=!page;next.disabled=(page+1)*15>=res.total
         box.querySelector('.pages span').textContent='Trang '+(page+1)+' / '+Math.max(1,Math.ceil(res.total/15))
