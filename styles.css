@@ -85,3 +85,13 @@
 .visit{position:relative;padding-bottom:95px}
 .tourNav{position:absolute;bottom:30px;left:6%}
 }
+
+.experts{background:var(--cream);text-align:center}
+.experts .plantPair{margin:40px auto 0;max-width:1240px;text-align:left;gap:5vw}
+.experts article{border-top:1px solid #bdbaaa;padding-top:26px}
+.experts svg{width:46px;fill:none;stroke:var(--green);stroke-width:1.6;stroke-linecap:round}
+.experts h3{margin-top:10px}
+.experts .expertImg{border-radius:18px;aspect-ratio:1.2;background:url(slide-601.webp) left 25%/200% auto no-repeat}
+.experts article+article .expertImg{background-position:right 25%}
+.experts small{display:block;margin-top:28px;color:#526558}
+.experts h3{margin-top:22px}
