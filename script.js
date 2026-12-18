@@ -178,3 +178,34 @@ if (form) {
   }
  })
 })()
+
+;(()=>{
+ const section=document.querySelector('#mau-thiet-ke')
+ if(!section)return
+ const modal=section.querySelector('dialog'), photo=modal.querySelector('img')
+ const [close,prev,next]=modal.querySelectorAll('button')
+ let images=[],index=0,name=''
+ function show(i){
+   index=(i+images.length)%images.length
+   photo.src=images[index]
+   photo.alt=name+' – mẫu tham khảo '+(index+1)
+   modal.querySelector('span').textContent=(index+1)+' / '+images.length
+ }
+ section.querySelectorAll('[data-images]').forEach(card=>{
+   card.onclick=()=>{
+     images=card.dataset.images.split(' ')
+     name=card.querySelector('span').textContent
+     modal.querySelector('h2').textContent=name
+     prev.hidden=next.hidden=images.length===1
+     show(0)
+     modal.showModal()
+   }
+ })
+ prev.onclick=()=>show(index-1)
+ next.onclick=()=>show(index+1)
+ modal.onkeydown=e=>{
+   if(e.key==='ArrowLeft')prev.click()
+   if(e.key==='ArrowRight')next.click()
+ }
+ close.onclick=modal.querySelector('a').onclick=()=>modal.close()
+})()
