@@ -164,3 +164,21 @@ html:has(.packView[open]){overflow:hidden}
  .nav.open{display:flex}.nav a{font-size:14px;padding:10px 0;border-bottom:1px solid #edf0e9}
 }
 @media(max-width:1000px){.nav.open{max-height:calc(100dvh - 106px);overflow-y:auto;overscroll-behavior:contain}}
+#cong-nghe .process-card{padding:0 0 24px;overflow:hidden;border-radius:16px}
+#cong-nghe .process-card>span{position:absolute;top:12px;left:12px;background:#fff;color:#173f32;padding:8px 10px;border-radius:50%;font:600 13px/18px Arial;z-index:1}
+#cong-nghe .process-card :is(h3,p){margin-inline:18px}
+.stepPic,.knowledge-grid .knowledge-art{height:auto;aspect-ratio:4/3;overflow:hidden;margin-bottom:20px}
+.knowledge-grid .knowledge-art{border-radius:16px}
+.stepPic img,.knowledge-art img,.dcPost img{display:block;width:100%;height:100%;object-fit:cover;min-height:0}
+.knowledge-grid .knowledge-art{display:block}
+#blog .blog-inner{margin-bottom:36px}
+.dcPost{border-top:1px solid #ffffff40;padding:24px 0}
+.dcPost summary{display:grid;grid-template-columns:clamp(80px,14vw,160px) 1fr;align-items:center;gap:clamp(16px,3vw,42px);cursor:pointer;list-style:none}
+.dcPost summary::-webkit-details-marker{display:none}
+.dcPost img{height:auto;border-radius:12px}
+.dcPost h3{font:500 clamp(20px,2.2vw,30px)/1.35 "Playfair Display",serif;color:white;margin:0}
+.dcPost p{font-size:15px;line-height:1.8;color:#e0eae1;margin:12px 0}
+.dcPost strong:after{content:"Đọc bài viết  ＋";color:#f5d79e;font-size:14px}
+.dcPost[open] strong:after{content:"Thu gọn  −"}
+.dcPost>div{max-width:72ch;margin:22px auto}
+@media(max-width:600px){.dcPost summary p{display:none}.dcPost h3{margin-bottom:10px}.dcPost summary{align-items:start}}
