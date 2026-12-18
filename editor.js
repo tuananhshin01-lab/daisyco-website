@@ -1,5 +1,7 @@
 ;(async()=>{
   const admin=location.pathname==='/admin'
+  let editing=admin
+  const contactUpdates=[]
   let token='', data, dirty=false
   async function api(path,body){
     const r=await fetch('/api/'+path,{
@@ -74,8 +76,8 @@
   function editable(el,update){
     if(!admin)return
     el.classList.add('cmsEdit');el.tabIndex=0
-    el.onclick=e=>{e.preventDefault();e.stopPropagation();update()}
-    el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();el.click()}}
+    el.onclick=e=>{if(editing){e.preventDefault();e.stopPropagation();update()}}
+    el.onkeydown=e=>{if(editing&&e.key==='Enter'){e.preventDefault();el.click()}}
   }
   const defaults=new Map([
     ['info@daisyco.vn','nhamaysanxuatmypham@daisycogroup.com']
@@ -222,14 +224,15 @@
     function refresh(){
       const dest=link(value())
       a.href=dest||'#lien-he'
-      a.setAttribute('aria-label',admin?'Sửa '+name:dest?name:name+' · Xem thông tin liên hệ')
+      a.setAttribute('aria-label',editing?'Sửa '+name:dest?name:name+' · Xem thông tin liên hệ')
       if(dest.startsWith('https:')){a.target='_blank';a.rel='noopener noreferrer'}
     }
     refresh()
+    if(admin)contactUpdates.push(refresh)
     if(box)new MutationObserver(refresh).observe(box,{subtree:true,childList:true,characterData:true})
     a.onclick=e=>{
       expand(false)
-      if(!admin)return
+      if(!editing)return
       e.preventDefault()
       dialog('Cài đặt '+name,[[label,link(value())?value():'',500]],'Áp dụng',v=>{
         if(!link(v.trim()))throw Error('Vui lòng kiểm tra lại '+label.toLowerCase()+'.')
@@ -243,12 +246,44 @@
     dock.append(a)
   }
   dock.append(toggle);document.body.append(dock)
-  if(admin)new ResizeObserver(()=>dock.style.setProperty('--bar',bar.offsetHeight+'px')).observe(bar)
+
 
   if(!admin)return
   document.body.append(bar);document.body.style.paddingBottom='155px'
   window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=''}}
   const [add,save,publish,exit]=bar.querySelectorAll('button')
+  const mode=document.createElement('button')
+  mode.type='button'
+  mode.className='cmsMode'
+  mode.textContent='Xem như khách'
+  bar.prepend(mode)
+  style.textContent+=`
+    .cmsBar .cmsMode{background:#184b38;color:white;border:1px solid #184b38}
+    .cmsPreview .cmsBar{inset:auto auto max(12px,env(safe-area-inset-bottom)) 12px;padding:4px;border-radius:12px}
+    .cmsPreview .cmsBar>:not(.cmsMode),.cmsPreview .cmsAction,.cmsPreview .orderBell{display:none!important}
+    .cmsPreview .cmsEdit{outline:none;cursor:inherit}
+    .cmsPreview cms-text{display:contents}
+  `
+  function fitToolbar(){
+    const height=editing?bar.offsetHeight:0
+    document.body.style.paddingBottom=height+'px'
+    dock.style.setProperty('--bar',height+'px')
+  }
+  new ResizeObserver(fitToolbar).observe(bar)
+  mode.onclick=()=>{
+    editing=!editing
+    document.body.classList.toggle('cmsPreview',!editing)
+    header.classList.toggle('adminHeader',editing)
+    mode.textContent=editing?'Xem như khách':'← Chỉnh sửa'
+    document.querySelectorAll('.cmsEdit').forEach(el=>{
+      if(editing)el.tabIndex=0
+      else el.removeAttribute('tabindex')
+    })
+    expand(false)
+    contactUpdates.forEach(refresh=>refresh())
+    window.dispatchEvent(new CustomEvent('daisyco-preview',{detail:!editing}))
+    fitToolbar()
+  }
   const inbox=document.createElement('button')
   const header=document.querySelector('.header')
   header.classList.add('adminHeader')

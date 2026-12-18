@@ -145,7 +145,7 @@ if (form) {
 })()
 
 ;(()=>{
- if(location.pathname.startsWith('/admin'))return
+ const inAdmin=location.pathname.startsWith('/admin')
  const cards=document.querySelectorAll('#san-pham .product-card[data-pack]')
  if(!cards.length)return
  const popup=document.createElement('dialog')
@@ -167,8 +167,13 @@ if (form) {
   button.textContent='Xem thiết kế bao bì ↗'
   button.setAttribute('aria-haspopup','dialog')
   button.setAttribute('aria-label','Xem thiết kế bao bì '+card.dataset.pack)
-  card.classList.add('hasPack')
-  card.append(button)
+  function enablePack(enabled){
+   card.classList.toggle('hasPack',enabled)
+   if(enabled)card.append(button)
+   else button.remove()
+  }
+  if(inAdmin)window.addEventListener('daisyco-preview',e=>enablePack(e.detail))
+  else enablePack(true)
   button.onclick=()=>{
    popup.querySelector('.packName').textContent=card.dataset.pack
    img.alt='Thiết kế bao bì '+card.dataset.pack
