@@ -178,18 +178,3 @@ if (form) {
   }
  })
 })()
-
-;(()=>{
- const rail=document.getElementById('kalRail')
- if(!rail)return
- function move(d){
-  const step=rail.children[1].getBoundingClientRect().left-rail.children[0].getBoundingClientRect().left
-  const max=rail.scrollWidth-rail.clientWidth,x=rail.scrollLeft
-  const left=d>0&&x>=max-2?0:d<0&&x<2?max:x+d*step
-  rail.scrollTo({left,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
- }
- document.querySelectorAll('.kalBtns button').forEach((b,i)=>b.onclick=()=>move(i?1:-1))
- rail.addEventListener('keydown',e=>{
-  if(e.target===rail&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();move(e.key==='ArrowRight'?1:-1)}
- })
-})()
