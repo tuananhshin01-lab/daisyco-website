@@ -282,3 +282,8 @@ main .dcPost .dcRefs{color:#f4f7f3}
  main .designInfo dl{font-size:15px}
  .topline{font-size:10px;letter-spacing:.04em}
 }
+
+/* Keep italic accents legible on each section background. */
+main h2 em,main :is(.plant,.dcServices,.kalHead) h2 em{font-weight:700;color:#785724}
+main .oem h2 em{color:#563b14}
+main :is(.factory,.visit,.blog) h2 em{color:#f6d694}
