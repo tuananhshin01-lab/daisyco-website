@@ -189,3 +189,11 @@ html:has(.packView[open]){overflow:hidden}
  .hero .galleryDots [aria-current=true]:after{width:min(3vw,14px)}
  .hero .galleryNav>button{flex:none}
 }
+.knowledge-grid article>p{margin:14px 20px;color:#344f44;font-size:15px;line-height:1.75}
+.dcRefs{border-top:1px solid #80968666;padding-top:14px;margin-top:22px;font-size:13px;line-height:1.6}
+.knowledge-grid .dcRefs{margin-inline:20px}
+.dcRefs a{display:block;margin-top:7px;color:inherit;text-decoration:underline;text-underline-offset:3px}
+.dcPost .dcRefs a{color:#f5d79e}
+.dcPost h4{margin:32px 0 10px;color:#f5d79e;font:500 clamp(22px,2vw,28px)/1.4 "Playfair Display",serif}
+.dcPost>div>p{font-size:16px;line-height:1.85}
+.dcPost>div{max-width:68ch}
