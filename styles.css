@@ -326,3 +326,18 @@ button.filmToggle[hidden]{display:none}
  .hero .introFilm{height:auto;aspect-ratio:16/9;object-fit:contain}
  .hero .filmToggle,.inlineFilm .filmToggle{top:10px;bottom:auto;right:10px;font-size:12px;min-height:36px;padding:0 12px}
 }
+
+.distributors h2{max-width:850px;text-wrap:balance}
+.partnerGrid{display:grid;grid-template-columns:1fr 1fr;gap:6%;margin-top:32px;align-items:center}
+.partnerGrid p,.partnerTerms li{font-size:16px;line-height:1.75}
+.partnerGrid h3{font:600 clamp(24px,2.2vw,32px)/1.25 Georgia,"Times New Roman",serif;margin:0 0 14px}
+.partnerGrid article[hidden]{display:none}
+.partnerChoices{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 30px}
+.partnerChoices button{background:transparent;border:1px solid #92a89a;border-radius:30px;padding:12px 17px;color:#143b30;font:600 15px Arial,sans-serif;cursor:pointer}
+.partnerChoices button[aria-pressed=true]{background:#153e33;color:white;border-color:#153e33}
+.partnerTerms{padding:clamp(24px,3vw,46px);border-radius:20px;background:#133c31;color:#fffdf5}
+.partnerTerms ul{padding:0;margin:12px 0 22px;list-style:none}
+.partnerTerms li{border-top:1px solid #ffffff35;padding:13px 0}
+.partnerTerms strong{display:block;color:#f6d694}
+.partnerTerms .btn{border-radius:32px;font-size:15px}
+@media(max-width:850px){.partnerGrid{grid-template-columns:1fr;gap:24px}.partnerChoices button{padding:12px;font-size:14px}}

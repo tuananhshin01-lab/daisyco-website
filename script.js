@@ -370,3 +370,33 @@ if (form) {
  })
 })()
 
+
+;(()=>{
+  const choices=[...document.querySelectorAll('.partnerChoices button')]
+  const tips=document.querySelectorAll('.partnerGrid article')
+  const examples=[
+    'Tôi có cửa hàng tại Bắc Ninh, muốn hỏi giá nhập nước tẩy trang và số lượng tối thiểu.',
+    'Spa của tôi tại Hà Nội muốn tìm kem dưỡng ẩm. Có thể nhận mẫu thử không?',
+    'Tôi bán serum online, muốn hỏi giá theo số lượng và quy cách đóng gói khi giao hàng.'
+  ]
+  const interest=form.elements.interest, message=form.elements.message
+  const original=message.placeholder
+  let selected=0
+  function hint(){
+    message.placeholder=interest.value==='Hợp tác phân phối'?examples[selected]:original
+  }
+  choices.forEach((button,i)=>button.onclick=()=>{
+    selected=i
+    choices.forEach((b,j)=>{
+      b.setAttribute('aria-pressed',String(i===j))
+      tips[j].hidden=i!==j
+    })
+    hint()
+  })
+  document.querySelector('.partnerTerms a').addEventListener('click',()=>{
+    interest.value='Hợp tác phân phối'
+    hint()
+  })
+  interest.addEventListener('change',hint)
+  form.addEventListener('reset',()=>{message.placeholder=original})
+})()
