@@ -121,7 +121,6 @@ if (form) {
   function refresh(){
     clearTimeout(timer)
     banner.setActive(visible && current===0)
-    hero.querySelector(".introDownload").hidden=editing || current!==0
     toggle.hidden=editing
     if(current!==0){
       toggle.textContent=stopped?'▶  Tiếp tục':'Ⅱ  Dừng ảnh'

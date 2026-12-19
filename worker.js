@@ -221,7 +221,6 @@ async function playFilm(req,env,path){
   }
   const headers={'Content-Type':'video/mp4','Accept-Ranges':'bytes','Cache-Control':'public, max-age=86400','Content-Length':String(last-first+1)}
   if(range)headers['Content-Range']='bytes '+first+'-'+last+'/'+total
-  if(new URL(req.url).searchParams.has('download'))headers['Content-Disposition']='attachment; filename="Daisyco-'+key+'-4K.mp4"'
   const init={status:range?206:200,headers}
   if(req.method==='HEAD')return new Response(null,init)
   const stream=new FixedLengthStream(last-first+1)
