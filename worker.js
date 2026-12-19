@@ -21,25 +21,38 @@ export class Content extends DurableObject {
     return JSON.parse(this.sql.exec('SELECT part FROM pages WHERE slot=? ORDER BY n',slot).toArray()
       .map(r=>r.part).join('')||'{"rev":0,"text":{},"photos":{},"items":[]}')
   }
-  async sendNotice(to,id){
+  async sendNotice(to,id,customer,created){
     if(!this.env.RESEND_API_KEY)return 'Thiếu RESEND_API_KEY trong Cloudflare Workers.'
     const link='https://daisyco-website.daisycogroup.workers.dev/admin#thong-tin-dat-hang'
     try{
+      const info=customer||{name:'Khách hàng mẫu',phone:'0900 000 000',email:'khach@example.com',
+        interest:'Gia công mỹ phẩm',message:'Tôi cần tư vấn sản xuất 1.000 chai serum 30 ml và thiết kế nhãn.'}
+      const line=value=>value.replace(/[\r\n]+/g,' ')
+      const time=new Date(created??Date.now()).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour12:false})
+      const text=[
+        id?'DAISYCO · Yêu cầu mới #'+id:'THƯ THỬ · Dữ liệu minh họa, không có đơn hàng mới.',
+        'Thời gian (Việt Nam): '+time,'',
+        'Họ tên: '+line(info.name),
+        'Điện thoại: '+line(info.phone),
+        'Email: '+(info.email||'Không cung cấp'),
+        'Nhu cầu: '+line(info.interest),'',
+        'Nội dung khách gửi:',
+        info.message||'Không có ghi chú bổ sung.'
+      ].join('\n')
       const r=await fetch('https://api.resend.com/emails',{
         method:'POST',signal:AbortSignal.timeout(8000),
         headers:{Authorization:'Bearer '+this.env.RESEND_API_KEY,'Content-Type':'application/json',
           'Idempotency-Key':id?'daisyco-inquiry-'+id:crypto.randomUUID()},
         body:JSON.stringify({from:this.env.NOTIFY_FROM||'DAISYCO <onboarding@resend.dev>',to:[to],
           subject:id?'DAISYCO | Yêu cầu mới #'+id:'DAISYCO | Kiểm tra thông báo',
-          text:(id?'Có khách hàng vừa gửi yêu cầu #'+id+'.':'Đây là thư thử. Không có đơn hàng mới.')+
-            '\n\nĐăng nhập để xem thông tin khách hàng:\n'+link})
+          text:text+'\n\n— DAISYCO —\nXem trong trang quản trị:\n'+link})
       })
       if(r.ok&&(await r.json()).id)return ''
       return 'Resend từ chối gửi ('+r.status+'). Kiểm tra khóa API, tên miền gửi và địa chỉ nhận.'
     }catch{return 'Chưa xác nhận được kết quả gửi. Hãy kiểm tra Resend.'}
   }
-  async notify(to,id){
-    const error=await this.sendNotice(to,id)
+  async notify(to,id,customer,created){
+    const error=await this.sendNotice(to,id,customer,created)
     this.sql.exec('UPDATE mail_settings SET last_result=? WHERE slot=1 AND recipient=?',
       '#'+id+' · '+(error||'Resend đã tiếp nhận thư.'),to)
   }
@@ -111,7 +124,7 @@ export class Content extends DurableObject {
       d.nonce,now,d.name,d.phone,d.email,d.interest,d.message,[d.name,d.phone,d.email].join(' ').toLowerCase()).toArray()[0]
     if(row&&this.env.RESEND_API_KEY){
       const to=settings().recipient
-      if(to)this.ctx.waitUntil(this.notify(to,row.id))
+      if(to)this.ctx.waitUntil(this.notify(to,row.id,d,now))
     }
     return reply({ok:true},201)
   }

@@ -292,7 +292,7 @@
     box.className='cmsDialog'
     box.innerHTML=`<form><strong>Email thông báo</strong>
       <label>Email nhận yêu cầu mới<input type="email" maxlength="254" autocomplete="off" disabled></label>
-      <small>Để trống rồi lưu để tắt email. Thư chỉ có mã yêu cầu và liên kết đến trang quản trị. Thay đổi có hiệu lực ngay sau khi lưu.</small>
+      <small>Để trống rồi lưu để tắt email. Thư gồm họ tên, điện thoại, email, nhu cầu và nội dung khách gửi. Chỉ dùng hộp thư được phép nhận thông tin khách hàng. Thay đổi có hiệu lực ngay sau khi lưu.</small>
       <p></p><output role="status">Đang tải…</output>
       <div><button type="button">Đóng</button> <button type="button" disabled>Gửi thử</button> <button class="primary" disabled>Lưu email</button></div></form>`
     document.body.append(box)
