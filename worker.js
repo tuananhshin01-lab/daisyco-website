@@ -183,6 +183,7 @@ export default {
       }
       return env.CONTENT.getByName(p.startsWith('/api/inquiries')?'private-inquiries':'daisyco').fetch(req)
     }
+    if(p.startsWith('/video/'))return playFilm(req,env,p)
     if(!/^\/slide-\d{3}\.webp$/.test(p)&&!['/','/admin','/admin/','/index.html','/script.js','/editor.js','/styles.css'].includes(p))
       return new Response('Not found',{status:404})
     if(p==='/admin/') return Response.redirect(new URL('/admin',u).href,302)
@@ -202,3 +203,39 @@ function secure(res){
   return r
 }
 
+
+const filmBytes={"event": 77583041, "home": 27341000, "machines-hd": 10263994, "machines": 42720544, "event-hd": 21419089, "tour-hd": 15581886, "tour": 56936595, "home-hd": 7491178}
+
+// Serve the original MP4 in bounded reads, including seeking and Safari's range probes.
+async function playFilm(req,env,path){
+  const key=path.match(/^\/video\/([a-z-]+)\.mp4$/)?.[1]
+  if(!Object.hasOwn(filmBytes,key))return new Response(null,{status:404})
+  if(!['GET','HEAD'].includes(req.method))return new Response(null,{status:405})
+  const total=filmBytes[key], size=3000000
+  const range=req.headers.get('Range')?.match(/^bytes=(\d*)-(\d*)$/)
+  let first=0,last=total-1
+  if(range){
+    first=range[1]?Number(range[1]):Math.max(0,total-Number(range[2]))
+    if(range[1]&&range[2])last=Math.min(last,Number(range[2]))
+    if(first>last)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+total}})
+  }
+  const headers={'Content-Type':'video/mp4','Accept-Ranges':'bytes','Cache-Control':'public, max-age=86400','Content-Length':String(last-first+1)}
+  if(range)headers['Content-Range']='bytes '+first+'-'+last+'/'+total
+  if(new URL(req.url).searchParams.has('download'))headers['Content-Disposition']='attachment; filename="Daisyco-'+key+'-4K.mp4"'
+  const init={status:range?206:200,headers}
+  if(req.method==='HEAD')return new Response(null,init)
+  const stream=new FixedLengthStream(last-first+1)
+  const writer=stream.writable.getWriter()
+  async function pump(){
+    for(let i=Math.floor(first/size);i<=Math.floor(last/size);i++){
+      const url=new URL('/films/'+key+'-'+String(i).padStart(2,'0'),req.url)
+      const part=await env.ASSETS.fetch(url.href)
+      if(!part.ok)throw Error('Missing film segment '+i)
+      const bytes=new Uint8Array(await part.arrayBuffer())
+      await writer.write(bytes.subarray(Math.max(0,first-i*size),last+1-i*size))
+    }
+    await writer.close()
+  }
+  pump().catch(err=>writer.abort(err)).catch(()=>{})
+  return new Response(stream.readable,init)
+}

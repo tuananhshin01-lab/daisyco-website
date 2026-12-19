@@ -5,3 +5,6 @@
 !editor.js
 
 !slide-*.webp
+
+!films/
+!films/*

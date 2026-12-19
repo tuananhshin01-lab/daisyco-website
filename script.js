@@ -296,3 +296,41 @@ if (form) {
    rail.scrollTo({left:i?(x>=max-1?0:x+step):(x<=1?max:x-step),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
  })
 })()
+
+;(()=>{
+  const titles={home:'DAISYCO tại Bắc Ninh',event:'Lễ khai trương nhà máy',tour:'Tham quan nhà máy',machines:'Thiết bị sản xuất'}
+  const dialog=document.createElement('dialog')
+  dialog.className='filmPlayer'
+  dialog.setAttribute('aria-labelledby','filmName')
+  dialog.innerHTML='<div><strong id="filmName"></strong><button type="button" autofocus aria-label="Đóng video">×</button></div><video controls playsinline preload="none"></video><div><span role="status"></span><a download>Tải bản 4K ↓</a></div>'
+  const video=dialog.querySelector('video'),status=dialog.querySelector('span')
+  const supports4K=!!video.canPlayType('video/mp4; codecs="hvc1.1.6.L150.B0"')
+  let key,hd
+  function play(useHD){
+    hd=useHD
+    status.textContent=hd?'Full HD · 1080p':'4K · 2160p'
+    video.src='/video/'+key+(hd?'-hd':'')+'.mp4'
+    video.play().catch(()=>{})
+  }
+  video.onerror=()=>{
+    if(!dialog.open)return
+    if(!hd)play(true)
+    else status.textContent='Không thể phát. Bạn có thể tải bản 4K.'
+  }
+  dialog.querySelector('button').onclick=()=>dialog.close()
+  dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
+  dialog.onclose=()=>{
+    video.pause()
+    video.removeAttribute('src')
+    video.load()
+  }
+  document.querySelectorAll('[data-film]').forEach(b=>b.onclick=e=>{
+    e.stopPropagation()
+    if(!dialog.isConnected)document.body.append(dialog)
+    key=b.dataset.film
+    dialog.querySelector('strong').textContent=titles[key]
+    dialog.querySelector('a').href='/video/'+key+'.mp4?download'
+    dialog.showModal()
+    play(!supports4K)
+  })
+})()
