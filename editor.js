@@ -176,9 +176,9 @@
     }catch{}
     return ''
   }
-  const socialDefaults={zalo:'0822122153',facebook:'https://www.facebook.com/profile.php?id=61594451340722&locale=vi_VN'}
+  const socialDefaults={zaloContact:'0393366632',facebook:'https://www.facebook.com/profile.php?id=61594451340722&locale=vi_VN'}
   const channels=[
-    ['Zalo','#0068eb','zalo','Số Zalo hoặc đường dẫn zalo.me',s=>social(s,'zalo.me'),'<b>Zalo</b>'],
+    ['Zalo','#0068eb','zaloContact','Số Zalo hoặc đường dẫn zalo.me',s=>social(s,'zalo.me'),'<b>Zalo</b>'],
     ['Facebook','#1263da','facebook','Đường dẫn facebook.com của công ty',s=>social(s,'facebook.com'),'<path fill="currentColor" d="M14 23V13h3.4l.6-4H14V6.6C14 5.4 14.4 5 16 5h2V1.4c-.7-.2-2-.4-3.2-.4C11.5 1 9.6 3 9.6 6.3V9H6v4h3.6v10Z"/>'],
     ['Gọi điện','#187652','hotline','Số điện thoại',tel,'<path fill="currentColor" d="M6 2H3a1 1 0 0 0-1 1c0 10.5 8.5 19 19 19a1 1 0 0 0 1-1v-4l-6-2-2 2a18 18 0 0 1-7-7l2-2-2-6Z"/>',phoneBox],
     ['Email','#173f32','email','Email liên hệ',mail,'<g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></g>',emailBox]
