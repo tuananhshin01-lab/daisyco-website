@@ -72,22 +72,95 @@ if (form) {
 
 ;(()=>{
   const hero=document.querySelector('.hero')
-  const frames=[...hero.querySelectorAll('.frame')]
+  const intro=hero.querySelector('.introFilm')
+  const frames=[intro,...hero.querySelectorAll('.frame')]
+  const toggle=hero.querySelector('.filmToggle')
+  let editing=location.pathname==='/admin', timer, stopped=false, visible=false
+  function player(video,key,button){
+    let manuallyPaused=false, active=false, hd=!video.canPlayType('video/mp4; codecs="hvc1.1.6.L150.B0"')
+    const source=()=>'/video/'+key+(hd?'-hd':'')+'.mp4'
+    const label=()=>{
+      if(video===intro && current!==0)return
+      button.textContent=video.paused?'▶  Phát video':'Ⅱ  Tạm dừng'
+    }
+    function sync(){
+      if(!active || document.hidden || editing || manuallyPaused){
+        video.pause()
+        return
+      }
+      if(!video.hasAttribute('src'))video.src=source()
+      if(video.paused && !video.ended)video.play().catch(label)
+    }
+    video.muted=true
+    video.addEventListener('play',()=>{manuallyPaused=false;label()})
+    video.addEventListener('pause',()=>{
+      if(active && !document.hidden && !editing && !video.ended && !video.error)manuallyPaused=true
+      label()
+    })
+    video.onerror=()=>{
+      if(!hd){hd=true;video.src=source();sync()}
+      else if(video===intro && current===0)show(1)
+      else label()
+    }
+    function togglePlay(){
+      manuallyPaused=!video.paused
+      if(video.ended)video.currentTime=0
+      sync()
+    }
+    if(video!==intro)button.onclick=togglePlay
+    return {togglePlay,setActive(value){active=value;sync()}}
+  }
   const [prev,next]=hero.querySelectorAll('.galleryNav>button')
   const dots=hero.querySelector('.galleryDots')
   let current=0,start=null
+  const banner=player(intro,'home',toggle)
+  const films=[...document.querySelectorAll('.inlineFilm')].map(el=>{
+    const control=player(el.querySelector('video'),el.dataset.film,el.querySelector('button'))
+    return {el,control,visible:false}
+  })
+  function refresh(){
+    clearTimeout(timer)
+    banner.setActive(visible && current===0)
+    hero.querySelector(".introDownload").hidden=editing || current!==0
+    toggle.hidden=editing
+    if(current!==0){
+      toggle.textContent=stopped?'▶  Tiếp tục':'Ⅱ  Dừng ảnh'
+      if(visible && !document.hidden && !editing && !stopped)
+        timer=setTimeout(()=>show(current===frames.length-1?1:current+1),5000)
+    }else toggle.textContent=intro.paused?'▶  Phát video':'Ⅱ  Tạm dừng'
+    films.forEach(f=>f.control.setActive(f.visible))
+  }
+  toggle.onclick=()=>{
+    if(!current)banner.togglePlay()
+    else{stopped=!stopped;refresh()}
+  }
+  intro.onended=()=>{if(!current)show(1)}
+  document.addEventListener('visibilitychange',refresh)
+  window.addEventListener('daisyco-preview',e=>{editing=!e.detail;document.querySelector(".factory-image .inlineFilm").hidden=editing;show(editing?1:0)})
+  const observer=new IntersectionObserver(entries=>{
+    for(const e of entries){
+      const active=e.intersectionRatio>=0.35
+      if(e.target===hero)visible=active
+      else films.find(f=>f.el===e.target).visible=active
+    }
+    refresh()
+  },{threshold:[0,0.35]})
+  observer.observe(hero)
+  films.forEach(f=>observer.observe(f.el))
   function show(index){
     current=(index+frames.length)%frames.length
+    if(!current && intro.ended)intro.currentTime=0
     frames.forEach((el,i)=>{
       el.classList.toggle('current',i===current)
       el.setAttribute('aria-hidden',String(i!==current))
       el.inert=i!==current
       dots.children[i].setAttribute('aria-current',String(i===current))
     })
+    refresh()
   }
   frames.forEach((el,i)=>{
     const b=document.createElement('button')
-    b.setAttribute('aria-label','Ảnh '+(i+1)+' / '+frames.length+' – '+el.querySelector('img').alt)
+    b.setAttribute('aria-label',i===0?'Video giới thiệu':'Ảnh '+i+' / '+(frames.length-1)+' – '+el.querySelector('img').alt)
     b.onclick=()=>show(i)
     dots.append(b)
   })
@@ -111,7 +184,8 @@ if (form) {
     if(Math.abs(dx)>38&&Math.abs(dx)>Math.abs(dy)*1.3)show(current+(dx<0?1:-1))
     start=null
   })
-  show(0)
+  document.querySelector(".factory-image .inlineFilm").hidden=editing
+  show(editing?1:0)
 })()
 
 ;(()=>{
@@ -297,40 +371,3 @@ if (form) {
  })
 })()
 
-;(()=>{
-  const titles={home:'DAISYCO tại Bắc Ninh',event:'Lễ khai trương nhà máy',tour:'Tham quan nhà máy',machines:'Thiết bị sản xuất'}
-  const dialog=document.createElement('dialog')
-  dialog.className='filmPlayer'
-  dialog.setAttribute('aria-labelledby','filmName')
-  dialog.innerHTML='<div><strong id="filmName"></strong><button type="button" autofocus aria-label="Đóng video">×</button></div><video controls playsinline preload="none"></video><div><span role="status"></span><a download>Tải bản 4K ↓</a></div>'
-  const video=dialog.querySelector('video'),status=dialog.querySelector('span')
-  const supports4K=!!video.canPlayType('video/mp4; codecs="hvc1.1.6.L150.B0"')
-  let key,hd
-  function play(useHD){
-    hd=useHD
-    status.textContent=hd?'Full HD · 1080p':'4K · 2160p'
-    video.src='/video/'+key+(hd?'-hd':'')+'.mp4'
-    video.play().catch(()=>{})
-  }
-  video.onerror=()=>{
-    if(!dialog.open)return
-    if(!hd)play(true)
-    else status.textContent='Không thể phát. Bạn có thể tải bản 4K.'
-  }
-  dialog.querySelector('button').onclick=()=>dialog.close()
-  dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
-  dialog.onclose=()=>{
-    video.pause()
-    video.removeAttribute('src')
-    video.load()
-  }
-  document.querySelectorAll('[data-film]').forEach(b=>b.onclick=e=>{
-    e.stopPropagation()
-    if(!dialog.isConnected)document.body.append(dialog)
-    key=b.dataset.film
-    dialog.querySelector('strong').textContent=titles[key]
-    dialog.querySelector('a').href='/video/'+key+'.mp4?download'
-    dialog.showModal()
-    play(!supports4K)
-  })
-})()
