@@ -260,7 +260,7 @@
   style.textContent+=`
     .cmsBar .cmsMode{background:#184b38;color:white;border:1px solid #184b38}
     .cmsPreview .cmsBar{inset:auto auto max(12px,env(safe-area-inset-bottom)) 12px;padding:4px;border-radius:12px}
-    .cmsPreview .cmsBar>:not(.cmsMode),.cmsPreview .cmsAction,.cmsPreview .orderBell{display:none!important}
+    .cmsPreview .cmsBar>:not(.cmsMode),.cmsPreview .cmsAction{display:none!important}
     .cmsPreview .cmsEdit{outline:none;cursor:inherit}
     .cmsPreview cms-text{display:contents}
   `
@@ -273,7 +273,6 @@
   mode.onclick=()=>{
     editing=!editing
     document.body.classList.toggle('cmsPreview',!editing)
-    header.classList.toggle('adminHeader',editing)
     mode.textContent=editing?'Xem như khách':'← Chỉnh sửa'
     document.querySelectorAll('.cmsEdit').forEach(el=>{
       if(editing)el.tabIndex=0
