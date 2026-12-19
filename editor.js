@@ -161,7 +161,7 @@
     }
     return card
   }
-  data.items.forEach(product)
+  if(grid)data.items.forEach(product)
   // Keep contact details in the existing draft and publish workflow.
   const [,emailBox,phoneBox]=document.querySelectorAll('.contact-detail b')
   const phone=s=>s.replace(/[\s().-]/g,'')
@@ -223,7 +223,7 @@
     const value=()=>box?box.textContent.trim():data.text[key]||socialDefaults[key]||''
     function refresh(){
       const dest=link(value())
-      a.href=dest||'#lien-he'
+      a.href=dest||'/lien-he'
       a.setAttribute('aria-label',editing?'Sửa '+name:dest?name:name+' · Xem thông tin liên hệ')
       if(dest.startsWith('https:')){a.target='_blank';a.rel='noopener noreferrer'}
     }

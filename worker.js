@@ -184,15 +184,45 @@ export default {
       return env.CONTENT.getByName(p.startsWith('/api/inquiries')?'private-inquiries':'daisyco').fetch(req)
     }
     if(p.startsWith('/video/'))return playFilm(req,env,p)
-    if(!/^\/slide-\d{3}\.webp$/.test(p)&&!['/','/admin','/admin/','/index.html','/script.js','/editor.js','/styles.css'].includes(p))
+    const page=Object.hasOwn(pages,p)?pages[p]:null
+    if(!page && !/^\/slide-\d{3}\.webp$/.test(p)&&!['/','/admin','/admin/','/index.html','/script.js','/editor.js','/styles.css'].includes(p))
       return new Response('Not found',{status:404})
+    if(p==='/index.html')return Response.redirect(new URL('/',u).href,302)
     if(p==='/admin/') return Response.redirect(new URL('/admin',u).href,302)
-    if(p.startsWith('/admin'))u.pathname='/'
+    if(page||p.startsWith('/admin'))u.pathname='/'
     const res=await env.ASSETS.fetch(new Request(u,req))
     if(!res.headers.get("Content-Type")?.includes("text/html"))return secure(res)
-    return new HTMLRewriter().on('body',{element(el){
+    const html=new HTMLRewriter().on('body',{element(el){
       el.append('<script src="/editor.js"></script>',{html:true})
-    }}).transform(secure(res))
+    }})
+    if(page){
+      const [title,...ids]=page
+      html.on('title',{element(el){el.setInnerContent(title+' | DAISYCO')}})
+      html.on('meta[name="description"]',{element(el){if(p!=='/')el.setAttribute('content',title+' tại DAISYCO – Nhà máy gia công mỹ phẩm tại Nội Hoàng, Bắc Ninh.')}})
+      html.on('main > section, main > aside',{element(el){
+        const id=el.getAttribute('id')
+        number=ids.filter(x=>x!=='trang-chu').indexOf(id)+1
+        if(ids.includes(id))return
+        // The quick-contact dock reads published phone and email from this block.
+        if(id==='lien-he')el.setAttribute('style','display:none')
+        else el.remove()
+      }})
+      let number=0
+      html.on('.section-index',{element(el){
+        if(ids.length===1)el.remove()
+        else el.setInnerContent(String(number).padStart(2,'0')+' / ')
+      }})
+      html.on('a[href^="#"]',{element(el){
+        const hash=el.getAttribute('href'), id=hash.slice(1)
+        const route=routes[id]
+        if(!route||ids.includes(id))return
+        el.setAttribute('href',route+(pages[route][1]===id?'':hash))
+      }})
+      if(p==='/')html.on('main',{element(el){
+        el.append('<div class="factoryNext"><a href="/gia-cong">Dịch vụ gia công →</a><a href="/san-pham">Mẫu sản phẩm →</a><a href="/lien-he">Liên hệ nhà máy →</a></div>',{html:true})
+      }})
+    }
+    return html.transform(secure(res))
   }
 }
 function secure(res){
@@ -238,3 +268,16 @@ async function playFilm(req,env,path){
   pump().catch(err=>writer.abort(err)).catch(()=>{})
   return new Response(stream.readable,init)
 }
+
+const pages={
+  '/':['Nhà máy gia công mỹ phẩm tại Bắc Ninh','trang-chu','nha-may','tham-quan','cong-nghe','ben-trong-nha-may'],
+  '/gioi-thieu':['Về DAISYCO và đội ngũ nghiên cứu','ve-chung-toi','chuyen-gia'],
+  '/gia-cong':['Dịch vụ gia công mỹ phẩm OEM/ODM','oem-odm','dich-vu-gia-cong'],
+  '/san-pham':['Sản phẩm và mẫu thiết kế','san-pham','mau-thiet-ke'],
+  '/phan-phoi':['Hợp tác phân phối','nha-phan-phoi','lien-he'],
+  '/kien-thuc':['Kiến thức mỹ phẩm','kien-thuc'],
+  '/blog':['Blog mỹ phẩm','blog'],
+  '/hoi-dap':['Câu hỏi thường gặp','hoi-dap'],
+  '/lien-he':['Liên hệ nhà máy','lien-he']
+}
+const routes=Object.fromEntries(Object.entries(pages).flatMap(([path,items])=>items.slice(1).map(id=>[id,path])))

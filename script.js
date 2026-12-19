@@ -72,6 +72,7 @@ if (form) {
 
 ;(()=>{
   const hero=document.querySelector('.hero')
+  if(!hero)return
   const intro=hero.querySelector('.introFilm')
   const frames=[intro,...hero.querySelectorAll('.frame')]
   const toggle=hero.querySelector('.filmToggle')
@@ -373,6 +374,7 @@ if (form) {
 
 ;(()=>{
   const choices=[...document.querySelectorAll('.partnerChoices button')]
+  if(!choices.length)return
   const tips=document.querySelectorAll('.partnerGrid article')
   const examples=[
     'Tôi có cửa hàng tại Bắc Ninh, muốn hỏi giá nhập nước tẩy trang và số lượng tối thiểu.',
@@ -400,3 +402,18 @@ if (form) {
   interest.addEventListener('change',hint)
   form.addEventListener('reset',()=>{message.placeholder=original})
 })()
+
+// Keep bookmarks from the original single-page website working.
+if(location.pathname==='/'){
+  const legacyLinks={
+    've-chung-toi':'gioi-thieu','chuyen-gia':'gioi-thieu','oem-odm':'gia-cong',
+    'dich-vu-gia-cong':'gia-cong','san-pham':'san-pham','mau-thiet-ke':'san-pham',
+    'nha-phan-phoi':'phan-phoi','kien-thuc':'kien-thuc',blog:'blog','hoi-dap':'hoi-dap','lien-he':'lien-he'
+  }
+  function followBookmark(){
+    const id=location.hash.slice(1)
+    if(Object.hasOwn(legacyLinks,id))location.replace('/'+legacyLinks[id]+location.search+location.hash)
+  }
+  followBookmark()
+  window.addEventListener('hashchange',followBookmark)
+}
