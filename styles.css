@@ -288,3 +288,25 @@ main .dcPost .dcRefs{color:#f4f7f3}
 main h2 em,main :is(.plant,.dcServices,.kalHead) h2 em{font-weight:700;color:#785724}
 main .oem h2 em{color:#563b14}
 main :is(.factory,.visit,.blog) h2 em{color:#f6d694}
+
+.machineGallery{margin-top:48px;border-top:1px solid #173f3226;padding-top:28px}
+.machineTop,.machineView div{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.machineTop h3{margin:0}
+.machineTop div{display:flex;gap:6px}
+.machineTop button,.machineView button{border:1px solid #173f3255;border-radius:50%;width:44px;height:44px;background:var(--cream);color:var(--green);font:22px system-ui;cursor:pointer;flex:none}
+.machineTop button:hover,.machineView button:hover{background:var(--green);color:white}
+.machineRail{display:flex;overflow-x:auto;gap:20px;padding:22px 0;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#987537 #173f3210}
+.machineRail article{flex:0 0 calc((100% - 60px)/4);min-width:0;scroll-snap-align:start}
+.machineRail h3{font-size:23px;margin:16px 0 6px}
+.machineZoom{position:relative;display:block;width:100%;padding:0;border:none;background:#eef2ef;cursor:zoom-in}
+.machineZoom:focus-visible{outline:3px solid var(--green);outline-offset:-5px}
+.machineZoom img{height:auto;aspect-ratio:9/16;object-fit:contain}
+.machineZoom:after{content:'⤢';position:absolute;bottom:12px;right:12px;color:white;background:#103729bc;border-radius:50%;font:22px/36px system-ui;width:36px}
+.machineView{margin:auto;inset:0;padding:0;border:0;border-radius:16px;background:#faf9f5;color:var(--green);max-width:94vw;max-height:95dvh}
+.machineView::backdrop{background:#061a15dc}
+.machineView>button{position:absolute;right:10px;top:10px}
+.machineView img{width:min(94vw,48dvh);height:78dvh;display:block;object-fit:contain;background:#102d27}
+.machineView div{padding:9px;text-align:center;font:600 14px/1.3 system-ui}
+body:has(.machineView[open]){overflow:hidden}
+@media(max-width:1000px){.machineRail article{flex-basis:39%}}
+@media(max-width:600px){.machineRail article{flex-basis:74%}.machineTop h3{font-size:22px}}
