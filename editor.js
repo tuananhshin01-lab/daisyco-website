@@ -284,6 +284,55 @@
     window.dispatchEvent(new CustomEvent('daisyco-preview',{detail:!editing}))
     fitToolbar()
   }
+  const mailButton=document.createElement('button')
+  mailButton.textContent='Email thông báo'
+  bar.insertBefore(mailButton,exit)
+  mailButton.onclick=async()=>{
+    const box=document.createElement('dialog')
+    box.className='cmsDialog'
+    box.innerHTML=`<form><strong>Email thông báo</strong>
+      <label>Email nhận yêu cầu mới<input type="email" maxlength="254" autocomplete="off" disabled></label>
+      <small>Để trống rồi lưu để tắt email. Thư chỉ có mã yêu cầu và liên kết đến trang quản trị. Thay đổi có hiệu lực ngay sau khi lưu.</small>
+      <p></p><output role="status">Đang tải…</output>
+      <div><button type="button">Đóng</button> <button type="button" disabled>Gửi thử</button> <button class="primary" disabled>Lưu email</button></div></form>`
+    document.body.append(box)
+    box.onclose=()=>box.remove()
+    box.showModal()
+    const [close,test,saveMail]=box.querySelectorAll('button')
+    const field=box.querySelector('input'), out=box.querySelector('output')
+    close.onclick=()=>box.close()
+    let saved,ready
+    function refresh(){
+      saveMail.disabled=field.value===saved
+      test.disabled=!ready||!saved||!saveMail.disabled
+    }
+    try{
+      const cfg=await api('inquiries/mail')
+      saved=field.value=cfg.recipient
+      ready=cfg.ready
+      field.disabled=false
+      box.querySelector('p').textContent=ready?cfg.last_result:'Chưa cấu hình RESEND_API_KEY trên Cloudflare. Bạn vẫn có thể lưu địa chỉ nhận.'
+      out.textContent=''
+      field.oninput=()=>{out.textContent='';refresh()}
+      refresh()
+    }catch(e){out.textContent=e.message;return}
+    async function run(testing){
+      field.disabled=test.disabled=saveMail.disabled=true
+      out.textContent=testing?'Đang gửi…':'Đang lưu…'
+      try{
+        const result=await api('inquiries/mail',testing?{test:true}:{recipient:field.value})
+        if(!testing){
+          saved=field.value
+          if(ready)box.querySelector('p').textContent=''
+        }
+        out.textContent=result.error||(testing?'Resend đã nhận thư thử. Kiểm tra hộp thư và thư rác.':saved?'Đã lưu email.':'Đã tắt email.')
+      }catch(e){out.textContent=e.message}
+      finally{field.disabled=false;refresh()}
+    }
+    box.querySelector('form').onsubmit=e=>{e.preventDefault();if(!saveMail.disabled)run(false)}
+    test.onclick=()=>run(true)
+  }
+  fitToolbar()
   const inbox=document.createElement('button')
   const header=document.querySelector('.header')
   header.classList.add('adminHeader')

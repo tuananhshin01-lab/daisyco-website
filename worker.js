@@ -21,12 +21,49 @@ export class Content extends DurableObject {
     return JSON.parse(this.sql.exec('SELECT part FROM pages WHERE slot=? ORDER BY n',slot).toArray()
       .map(r=>r.part).join('')||'{"rev":0,"text":{},"photos":{},"items":[]}')
   }
+  async sendNotice(to,id){
+    if(!this.env.RESEND_API_KEY)return 'Thiếu RESEND_API_KEY trong Cloudflare Workers.'
+    const link='https://daisyco-website.daisycogroup.workers.dev/admin#thong-tin-dat-hang'
+    try{
+      const r=await fetch('https://api.resend.com/emails',{
+        method:'POST',signal:AbortSignal.timeout(8000),
+        headers:{Authorization:'Bearer '+this.env.RESEND_API_KEY,'Content-Type':'application/json',
+          'Idempotency-Key':id?'daisyco-inquiry-'+id:crypto.randomUUID()},
+        body:JSON.stringify({from:this.env.NOTIFY_FROM||'DAISYCO <onboarding@resend.dev>',to:[to],
+          subject:id?'DAISYCO | Yêu cầu mới #'+id:'DAISYCO | Kiểm tra thông báo',
+          text:(id?'Có khách hàng vừa gửi yêu cầu #'+id+'.':'Đây là thư thử. Không có đơn hàng mới.')+
+            '\n\nĐăng nhập để xem thông tin khách hàng:\n'+link})
+      })
+      if(r.ok&&(await r.json()).id)return ''
+      return 'Resend từ chối gửi ('+r.status+'). Kiểm tra khóa API, tên miền gửi và địa chỉ nhận.'
+    }catch{return 'Chưa xác nhận được kết quả gửi. Hãy kiểm tra Resend.'}
+  }
+  async notify(to,id){
+    const error=await this.sendNotice(to,id)
+    this.sql.exec('UPDATE mail_settings SET last_result=? WHERE slot=1 AND recipient=?',
+      '#'+id+' · '+(error||'Resend đã tiếp nhận thư.'),to)
+  }
   async inquiries(req){
     const sql=this.sql
     sql.exec(`CREATE TABLE IF NOT EXISTS inquiries (
       id INTEGER PRIMARY KEY AUTOINCREMENT, nonce TEXT UNIQUE, created INTEGER,
       name TEXT, phone TEXT, email TEXT, interest TEXT, message TEXT, search_text TEXT, stage INTEGER DEFAULT 0)`)
     const u=new URL(req.url)
+    sql.exec("CREATE TABLE IF NOT EXISTS mail_settings(slot INTEGER PRIMARY KEY,recipient TEXT,last_result TEXT)")
+    const settings=()=>sql.exec('SELECT recipient,last_result FROM mail_settings WHERE slot=1').toArray()[0]||{recipient:'',last_result:''}
+    if(u.pathname==='/api/inquiries/mail'){
+      if(req.method==='GET')return reply({...settings(),ready:!!this.env.RESEND_API_KEY})
+      const opts=await req.json().catch(()=>null)
+      if(opts?.test===true){
+        const to=settings().recipient
+        if(!to)return reply({},400)
+        return reply({error:await this.sendNotice(to)})
+      }
+      const to=opts?.recipient
+      if(typeof to!=='string'||to.length>254||(to&&!/^[a-z0-9_+-]+(?:\.[a-z0-9_+-]+)*@(?:[a-z0-9-]+\.)+[a-z]{2,63}$/i.test(to)))return reply({},400)
+      sql.exec("INSERT OR REPLACE INTO mail_settings VALUES(1,?,'')",to)
+      return reply({ok:true})
+    }
     sql.exec('CREATE TABLE IF NOT EXISTS inbox_seen (slot INTEGER PRIMARY KEY, last_id INTEGER NOT NULL)')
     if(u.pathname==='/api/inquiries/summary'){
       sql.exec('CREATE INDEX IF NOT EXISTS by_stage ON inquiries(stage)')
@@ -70,8 +107,12 @@ export class Content extends DurableObject {
     const hits=sql.exec('INSERT INTO throttle VALUES(?,?,1) ON CONFLICT(key) DO UPDATE SET hits=hits+1 RETURNING hits',
       req.headers.get('X-Rate-Key'),now+600000).one().hits
     if(hits>10)return reply({},429)
-    sql.exec('INSERT OR IGNORE INTO inquiries(nonce,created,name,phone,email,interest,message,search_text) VALUES(?,?,?,?,?,?,?,?)',
-      d.nonce,now,d.name,d.phone,d.email,d.interest,d.message,[d.name,d.phone,d.email].join(' ').toLowerCase())
+    const row=sql.exec('INSERT OR IGNORE INTO inquiries(nonce,created,name,phone,email,interest,message,search_text) VALUES(?,?,?,?,?,?,?,?) RETURNING id',
+      d.nonce,now,d.name,d.phone,d.email,d.interest,d.message,[d.name,d.phone,d.email].join(' ').toLowerCase()).toArray()[0]
+    if(row&&this.env.RESEND_API_KEY){
+      const to=settings().recipient
+      if(to)this.ctx.waitUntil(this.notify(to,row.id))
+    }
     return reply({ok:true},201)
   }
   async fetch(req){
@@ -118,7 +159,7 @@ export default {
         return env.CONTENT.getByName('private-inquiries').fetch(new Request(req,{headers}))
       }
       if(route!=='GET /api/live'){
-        if(!['GET /api/inquiries/summary','POST /api/inquiries/search','POST /api/inquiries/stage','GET /api/draft','POST /api/draft','POST /api/publish'].includes(route))return reply({},404)
+        if(!['GET /api/inquiries/mail','POST /api/inquiries/mail','GET /api/inquiries/summary','POST /api/inquiries/search','POST /api/inquiries/stage','GET /api/draft','POST /api/draft','POST /api/publish'].includes(route))return reply({},404)
         if(!env.ADMIN_PASSWORD || env.ADMIN_PASSWORD.length<16)return reply({},503)
         // Client sends a SHA-256 digest so Unicode passwords work in HTTP headers.
         const key=Array.from(new Uint8Array(await hash(env.ADMIN_PASSWORD)),b=>b.toString(16).padStart(2,'0')).join('')
