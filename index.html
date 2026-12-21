@@ -264,20 +264,20 @@
 <details><summary>Cần gửi gì để nhận báo giá?</summary><p>Hãy gửi loại sản phẩm, dung tích, số lượng dự kiến và phần việc bạn cần hỗ trợ. Nếu đã có chai, hộp hoặc thiết kế nhãn, hãy ghi rõ để tách chi phí bao bì khỏi chi phí gia công.</p></details>
 <details><summary>Số lượng tối thiểu và thời gian sản xuất là bao nhiêu?</summary><p>Hai thông tin này phụ thuộc vào công thức, quy mô mẻ và nguồn cung bao bì. Ví dụ, chai có sẵn và chai đặt in riêng có thể cần số lượng đặt khác nhau. Khi hỏi giá, bạn nên yêu cầu xác nhận riêng thời gian làm mẫu, chuẩn bị bao bì và sản xuất sau duyệt.</p></details>
 <details><summary>Làm sao để duyệt mẫu trước khi sản xuất?</summary><p>Ghi mã mẫu và phản hồi về màu, mùi, kết cấu. Thử mẫu với loại chai hoặc hũ dự kiến sử dụng. Trước khi đặt lô, hai bên cần thống nhất phiên bản công thức, mẫu nhãn, quy cách đóng gói và tiêu chí nghiệm thu.</p></details>
-<details><summary>Tôi có thể xem hồ sơ và tham quan nhà máy không?</summary><p>Gửi tên dòng sản phẩm, hồ sơ bạn muốn đối chiếu và ngày dự kiến đến. Hãy chờ DAISYCO xác nhận tài liệu có thể cung cấp, khu vực tham quan và điểm hẹn trước khi di chuyển.</p><a href="#lien-he">Gửi yêu cầu tham quan →</a></details>
+<details><summary>Tôi có thể xem hồ sơ và tham quan nhà máy không?</summary><p>Gửi tên dòng sản phẩm, hồ sơ bạn muốn đối chiếu và ngày dự kiến đến. Hãy chờ DAISYCO xác nhận tài liệu có thể cung cấp, khu vực tham quan và điểm hẹn trước khi di chuyển.</p><a class="requestTour" href="#lien-he">Gửi yêu cầu tham quan →</a></details>
 </div></aside>
     <section class="contact section" id="lien-he">
       <div class="contact-intro"><p class="eyebrow"><span class="section-index">14 / </span>KẾT NỐI VỚI CHÚNG TÔI</p><h2>Bắt đầu dự án<br><em>cùng DAISYCO</em></h2><p>Hãy để lại số điện thoại để DAISYCO liên hệ về dự án. Nếu muốn tham quan, vui lòng xác nhận lịch và địa điểm đón khách trước khi đến.</p>
-        <div class="contact-detail"><small>KHU VỰC NHÀ MÁY</small><b>Nội Hoàng, Bắc Ninh, Việt Nam</b></div>
-        <div class="contact-detail"><small>EMAIL</small><b>nhamaysanxuatmypham@daisycogroup.com</b></div>
+        <div class="contact-detail"><small>KHU VỰC NHÀ MÁY</small><b>Lô 19, Khu công nghiệp Nội Hoàng, Bắc Ninh</b></div>
+        <div class="contact-detail"><small>EMAIL</small><b>daisycogroup@gmail.com</b></div>
         <div class="contact-detail"><small>HOTLINE</small><b>039 336 6632</b></div>
       </div>
       <form class="contact-form" id="contactForm" method="post" action="/api/inquiries">
         <h3>Gửi yêu cầu tư vấn</h3><p class="form-hint">Các trường có dấu * là bắt buộc.</p>
         <label>Họ và tên *<input name="name" maxlength="120" required placeholder="Nhập họ tên của bạn"></label>
         <label>Số điện thoại *<input name="phone" maxlength="25" required type="tel" placeholder="Nhập số điện thoại"></label>
-        <label>Email<input name="email" maxlength="254" type="email" placeholder="you@example.com"></label>
-        <label>Nhu cầu hợp tác<select name="interest"><option>Gia công OEM/ODM</option><option>Hợp tác phân phối</option><option>Tìm hiểu sản phẩm</option><option>Khác</option></select></label>
+        <label>Email<input name="email" maxlength="254" type="email" placeholder="Nhập email của bạn"></label>
+        <label>Nhu cầu hợp tác<select name="interest"><option>Gia công OEM/ODM</option><option>Hợp tác phân phối</option><option>Tìm hiểu sản phẩm</option><option>Tham quan nhà máy</option><option>Khác</option></select></label>
         <label>Nội dung trao đổi<textarea name="message" maxlength="3000" rows="4" placeholder="Ví dụ: Serum 30 ml, 1.000 chai, cần phát triển mẫu và thiết kế nhãn"></textarea></label>
         <button class="btn btn-dark" type="submit">Gửi yêu cầu <span>↗</span></button>
         <p class="form-hint" id="formStatus" aria-live="polite">DAISYCO lưu thông tin bạn cung cấp để liên hệ và tư vấn theo yêu cầu.</p>
@@ -287,8 +287,13 @@
 
   <footer class="footer">
     <a class="brand footer-brand" href="#trang-chu"><span class="brand-mark">D</span><span><b>DAISYCO</b><small>BEAUTY MANUFACTURING</small></span></a>
-    <p>CÔNG TY TNHH XUẤT NHẬP KHẨU DAISYCO<br>Nội Hoàng, Bắc Ninh, Việt Nam</p>
+    <p>CÔNG TY TNHH XUẤT NHẬP KHẨU DAISYCO</p>
     <div class="footer-links"><a href="#cong-nghe">Quy trình sản xuất</a><a href="#chuyen-gia">Đội ngũ</a><a href="#nha-phan-phoi">Phân phối</a><a href="#kien-thuc">Kiến thức</a><a href="#blog">Blog</a><a href="#hoi-dap">Hỏi đáp</a><a href="#ve-chung-toi">Về chúng tôi</a><a href="#oem-odm">OEM/ODM</a><a href="#dich-vu-gia-cong">Dịch vụ</a><a href="#san-pham">Sản phẩm</a><a href="#mau-thiet-ke">Mẫu thiết kế</a><a href="#lien-he">Liên hệ</a></div>
+    <div class="dcAddresses">
+      <div><strong>Liên hệ</strong><a data-channel="hotline" href="tel:0393366632">039 336 6632</a><a data-channel="email" href="mailto:daisycogroup@gmail.com">daisycogroup@gmail.com</a></div>
+      <div><strong>Văn phòng</strong>Số nhà 5A, ngách 33, ngõ 141 Nam Dư, phường Vĩnh Hưng, thành phố Hà Nội</div>
+      <div><strong>Nhà máy</strong>Lô 19, Khu công nghiệp Nội Hoàng, Bắc Ninh<a class="factoryMap" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&amp;query=21.2451914,106.1648939">Xem trên Google Maps ↗</a></div>
+    </div>
     <small>© <span id="year"></span> DAISYCO. Tất cả các quyền được bảo lưu.</small>
   </footer>
   <script src="script.js"></script>

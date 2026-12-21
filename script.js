@@ -15,20 +15,21 @@ if (toggle && nav) {
 document.getElementById("year").textContent = new Date().getFullYear();
 
 const form = document.getElementById("contactForm");
-if (form) {
-  const status=document.getElementById('formStatus')
+let quickRequest, contactSent=false
+function bindInquiry(form,status){
+  const isQuick=form.id==='shortInquiry'
   const send=form.querySelector('button')
   const success=document.createElement('dialog')
   success.setAttribute('aria-labelledby','sentTitle')
   success.setAttribute('aria-describedby','sentInfo')
-  success.style.cssText='margin:auto;inset:0;border:0;border-radius:22px;padding:32px 24px;width:min(400px,91vw);text-align:center;background:#fbfaf6;color:#173f32;box-shadow:0 22px 80px #102e2940'
+  success.style.cssText='margin:auto;inset:0;border:0;border-radius:22px;padding:32px 24px;width:min(400px,91vw);text-align:center;background:#f4faf7;color:#173f32;box-shadow:0 22px 80px #102e2940'
   success.innerHTML=`<style>dialog[aria-labelledby="sentTitle"]::backdrop{background:#0b2923a8;backdrop-filter:blur(4px)}</style>
     <svg aria-hidden="true" viewBox="0 0 64 64" width="64" height="64"><circle cx="32" cy="32" r="32" fill="#dfeee2"/><path d="m19 32 9 9 17-19" stroke="#236447" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
     <h2 id="sentTitle" style="font-size:28px;margin:16px 0 10px">Gửi thành công!</h2>
     <p id="sentInfo" style="margin:0 0 22px;font-size:16px;line-height:1.6">DAISYCO đã nhận yêu cầu tư vấn của bạn. Cảm ơn bạn đã liên hệ!</p>
     <button type="button" class="btn btn-dark" style="width:100%;justify-content:center">Đóng</button>`
   success.querySelector('button').onclick=()=>success.close()
-  success.onclose=()=>{success.remove();send.focus({preventScroll:true})}
+  success.onclose=()=>{success.remove();if(!isQuick)send.focus({preventScroll:true})}
   const hint=status.textContent
   let nonce, pending=false
   form.addEventListener('input',()=>{nonce=null;status.textContent=hint})
@@ -54,6 +55,9 @@ if (form) {
         body:JSON.stringify({...d,nonce}),signal:AbortSignal.timeout(20000)})
       if(r.status===429){status.textContent='Quá nhiều yêu cầu. Vui lòng thử lại sau 10 phút.';return}
       if(!r.ok||!(await r.json()).ok)throw Error()
+      contactSent=true
+      try{sessionStorage.setItem('dcSent','1')}catch{}
+      if(quickRequest)quickRequest.hidden=true
       form.reset();nonce=null
       status.textContent='DAISYCO đã nhận yêu cầu của bạn. Cảm ơn bạn đã liên hệ!'
       if(typeof success.showModal==='function'){
@@ -69,6 +73,60 @@ if (form) {
   })
 }
 
+
+if(form){
+  bindInquiry(form,document.getElementById('formStatus'))
+  document.querySelector('.requestTour')?.addEventListener('click',()=>{
+    form.elements.interest.value='Tham quan nhà máy'
+    form.elements.interest.dispatchEvent(new Event('change'))
+  })
+}
+if(form && !location.pathname.startsWith('/admin')){
+  try{contactSent=sessionStorage.getItem('dcSent')==='1'}catch{}
+  quickRequest=document.createElement('aside')
+  quickRequest.id='quickRequest'
+  quickRequest.hidden=true
+  quickRequest.setAttribute('aria-labelledby','quickHeading')
+  quickRequest.innerHTML=`<button type="button" class="closeQuick" aria-label="Đóng tư vấn nhanh">×</button>
+    <form class="contact-form" id="shortInquiry" method="post" action="/api/inquiries">
+      <h3 id="quickHeading">Tư vấn nhanh</h3>
+      <label>Họ và tên *<input name="name" autocomplete="name" maxlength="120" required></label>
+      <label>Số điện thoại *<input name="phone" autocomplete="tel" maxlength="25" type="tel" required></label>
+      <label>Nhu cầu hợp tác<select name="interest"></select></label>
+      <input type="hidden" name="email"><input type="hidden" name="message">
+      <button class="btn btn-dark" type="submit">Yêu cầu gọi lại ↗</button>
+      <p aria-live="polite">DAISYCO lưu thông tin để liên hệ tư vấn theo yêu cầu của bạn.</p>
+    </form>`
+  const short=quickRequest.querySelector('form')
+  for(const option of form.elements.interest.options)short.elements.interest.add(option.cloneNode(true))
+  document.body.append(quickRequest)
+  bindInquiry(short,short.querySelector('p'))
+  let timer
+  function dismiss(){
+    quickRequest.hidden=true
+    clearTimeout(timer)
+    if(!contactSent)timer=setTimeout(showQuick,35000)
+  }
+  function checkQuick(){
+    const rect=form.getBoundingClientRect()
+    const busy=document.hidden||document.fullscreenElement||document.querySelector('dialog[open],.nav.open,#quickContact.open')||
+      (rect.height && rect.top<innerHeight && rect.bottom>0)||form.contains(document.activeElement)||form.querySelector('button:disabled')
+    if(busy&&!quickRequest.hidden)dismiss()
+    return busy
+  }
+  function showQuick(){
+    if(contactSent)return
+    if(checkQuick()){dismiss();return}
+    quickRequest.hidden=false
+  }
+  quickRequest.querySelector('.closeQuick').onclick=dismiss
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!quickRequest.hidden)dismiss()})
+  new IntersectionObserver(checkQuick).observe(form)
+  document.addEventListener('visibilitychange',checkQuick)
+  document.addEventListener('fullscreenchange',checkQuick)
+  document.addEventListener('click',()=>{if(!quickRequest.hidden)checkQuick()})
+  dismiss()
+}
 
 ;(()=>{
   const hero=document.querySelector('.hero')
@@ -385,7 +443,7 @@ if (form) {
   const original=message.placeholder
   let selected=0
   function hint(){
-    message.placeholder=interest.value==='Hợp tác phân phối'?examples[selected]:original
+    message.placeholder=interest.value==='Tham quan nhà máy'?'Ngày dự kiến, số người và khu vực bạn muốn tham quan':interest.value==='Hợp tác phân phối'?examples[selected]:original
   }
   choices.forEach((button,i)=>button.onclick=()=>{
     selected=i

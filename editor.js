@@ -80,13 +80,13 @@
     el.onkeydown=e=>{if(editing&&e.key==='Enter'){e.preventDefault();el.click()}}
   }
   const defaults=new Map([
-    ['info@daisyco.vn','nhamaysanxuatmypham@daisycogroup.com']
+    ['info@daisyco.vn','daisycogroup@gmail.com']
   ])
   const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT)
   const nodes=[]
   while(walk.nextNode()){
     const n=walk.currentNode
-    if(n.textContent.trim()&&!n.parentElement.closest('script,style,button,textarea,select,#year,#formStatus,.section-index,.process-icon'))nodes.push(n)
+    if(n.textContent.trim()&&!n.parentElement.closest('script,style,button,textarea,select,[data-channel],#quickRequest,#year,#formStatus,.section-index,.process-icon'))nodes.push(n)
   }
   // Anchor overrides to the source text so inserting a section can't shift all edits.
   const seen=new Map()
@@ -224,6 +224,8 @@
     function refresh(){
       const dest=link(value())
       a.href=dest||'/lien-he'
+      const foot=document.querySelector('.dcAddresses [data-channel="'+key+'"]')
+      if(foot){foot.href=a.href;foot.textContent=value()||'Liên hệ'}
       a.setAttribute('aria-label',editing?'Sửa '+name:dest?name:name+' · Xem thông tin liên hệ')
       if(dest.startsWith('https:')){a.target='_blank';a.rel='noopener noreferrer'}
     }
