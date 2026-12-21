@@ -360,12 +360,14 @@ if(form && !location.pathname.startsWith('/admin')){
   702:['Chai trong với nắp ánh vàng. Phần nhãn sáng màu để lộ màu dung dịch bên trong.','Chai nắp trụ','Trắng kem và vàng ánh kim','BC01'],
   707:['Hũ thấp, miệng rộng với nắp vàng nổi bật. Họa tiết hoa trên nhãn tạo điểm nhấn cho dòng kem dưỡng.','Hũ nắp tròn','Trắng, hồng và vàng','C01 · 30 g'],
   710:['Thân tuýp đặt đứng với phần nắp ở đáy. Chữ vàng nổi bật trên nền tím nhạt.','Tuýp nắp đáy','Tím pastel và vàng','B2'],
-  717:['Hai phương án nhãn cho dòng tinh chất. Mẫu B5 dùng sắc hồng, mẫu vitamin C dùng hình lát cam trên nền sáng.','Chai nhỏ giọt','Hồng hoặc cam','B5 · 100 ml / Vitamin C · 30 ml'],
+  717:['Serum Vitamin B5 được giới thiệu với thiết kế chai nhỏ giọt và tông hồng dịu. Cách trình bày tập trung vào cảm giác chăm sóc, cấp ẩm và phục hồi vẻ mềm mại cho làn da.','Chai nhỏ giọt','Hồng pastel'],
+   716:['Serum Vitamin C có thiết kế nhãn sáng màu, điểm nhấn hình lát cam giúp gợi liên tưởng đến thành phần vitamin C. Kiểu chai nhỏ giọt phù hợp với dòng tinh chất chăm sóc da.','Chai nhỏ giọt','Cam và trắng'],
   723:['Hai cách phối màu trên nền tuýp trắng. Chi tiết màu ở mặt trước giúp phân biệt từng phiên bản.','Tuýp nắp đáy','Trắng phối xanh hoặc cam'],
   726:['Thân chai hình trụ với đầu xịt và nắp bảo vệ. Nền xanh gợi liên tưởng đến nước và mùa hè.','Chai xịt có nắp','Xanh biển và trắng'],
   731:['Mẫu chai sữa rửa tay với vòi nhấn trắng. Thân trong để lộ màu sản phẩm, nhãn kết hợp hình hoa và lá.','Chai vòi nhấn','Vàng và xanh lá'],
   732:['Hai chai cùng phong cách nhãn thực vật. Bố cục dọc giúp giữ nhận diện chung trên hai kích cỡ.','Bộ chai có nắp bảo vệ','Trắng và xanh lá'],
-  736:['Hũ kem và hai chai đứng dùng chung kiểu chữ, họa tiết lá và đường viền ánh kim.','Một hũ và hai chai','Trắng, xanh lá và vàng']
+  736:['Kem dưỡng da được đặt trong hũ với thiết kế đồng bộ, họa tiết lá và đường viền ánh kim. Tông trắng kết hợp xanh lá tạo cảm giác dịu mắt, phù hợp với dòng sản phẩm chăm sóc da.','Hũ kem','Trắng, xanh lá và vàng'],
+   738:['Serum chăm sóc da sử dụng thiết kế chai đứng đồng bộ với dòng kem dưỡng. Kiểu dáng gọn gàng cùng nhãn phối màu tinh tế giúp bộ nhận diện sản phẩm nhất quán.','Chai serum','Trắng, xanh lá và vàng']
  }
  const thumbs=modal.querySelector('.designThumbs')
  let images=[],index=0,name=''
@@ -385,7 +387,7 @@ if(form && !location.pathname.startsWith('/admin')){
      modal.querySelector('.designDesc').textContent=desc
      const list=modal.querySelector('dl')
      list.replaceChildren()
-     for(const [label,value] of [['Kiểu bao bì',form],['Màu chủ đạo',color],['Theo catalogue',spec]]){
+     for(const [label,value] of [['Kiểu bao bì',form],['Màu chủ đạo',color]]){
        if(!value)continue
        const dt=document.createElement('dt'),dd=document.createElement('dd')
        dt.textContent=label

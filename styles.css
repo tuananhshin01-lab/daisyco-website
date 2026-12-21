@@ -475,3 +475,6 @@ main:has(> #trang-chu) .dcControls button:hover{background:#f6d694}
 #cam-ket li p{color:#ecf8f1;font:400 16px/1.52 var(--dc-copy);margin:9px 0 0}
 @media(max-width:1000px){#cam-ket ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){#cam-ket ul{grid-template-columns:1fr;gap:9px}#cam-ket li{padding:14px}}
+
+/* Factory capacity highlights */
+.factoryFacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0 26px}.factoryFacts>div{padding:14px 12px;border:1px solid #ffffff35;background:#ffffff0a;min-width:0}.factoryFacts strong{display:block;color:#f1d9a4;font-family:"Playfair Display","Times New Roman",serif;font-size:clamp(20px,2vw,28px);line-height:1.2;white-space:nowrap}.factoryFacts span{display:block;margin-top:8px;color:#d3ded4;font-size:11px;line-height:1.5}@media(max-width:520px){.factoryFacts{gap:7px}.factoryFacts>div{padding:11px 7px}.factoryFacts strong{font-size:18px}.factoryFacts span{font-size:10px}}
