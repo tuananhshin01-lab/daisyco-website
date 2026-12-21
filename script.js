@@ -100,11 +100,11 @@ if(form && !location.pathname.startsWith('/admin')){
   for(const option of form.elements.interest.options)short.elements.interest.add(option.cloneNode(true))
   document.body.append(quickRequest)
   bindInquiry(short,short.querySelector('p'))
-  const interval=35000
-  let timer, due=Date.now()+interval
+  const firstDelay=35000, repeatDelay=4*60*1000
+  let timer, due=Date.now()+firstDelay
   try{
     const saved=Number(sessionStorage.getItem('dcNextContact'))
-    if(saved>0 && saved<due)due=saved
+    if(saved>0 && saved<=Date.now()+repeatDelay)due=saved
   }catch{}
   function schedule(){
     clearTimeout(timer)
@@ -114,7 +114,8 @@ if(form && !location.pathname.startsWith('/admin')){
   }
   function showQuick(){
     if(contactSent||quickRequest.open||document.hidden)return
-    if(document.fullscreenElement||document.querySelector('dialog[open]')||
+    const playing=document.pictureInPictureElement || Array.from(document.querySelectorAll('video')).some(video=>!video.paused&&!video.ended&&!video.error)
+    if(playing||document.fullscreenElement||document.querySelector('dialog[open]')||
        form.matches(':focus-within')||form.querySelector('button:disabled')||short.querySelector('button:disabled')){
       timer=setTimeout(showQuick,1000)
       return
@@ -123,7 +124,7 @@ if(form && !location.pathname.startsWith('/admin')){
   }
   quickRequest.querySelector('.closeQuick').onclick=()=>quickRequest.close()
   quickRequest.addEventListener('close',()=>{
-    due=Date.now()+interval
+    due=Date.now()+repeatDelay
     schedule()
   })
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule()})
