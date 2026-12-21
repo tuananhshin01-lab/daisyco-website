@@ -440,3 +440,6 @@ main:has(> #trang-chu) .dcControls button:hover{background:#f6d694}
  #dich-vu-gia-cong .dcHead>div:first-child{min-width:0}
  #lien-he{row-gap:20px}
 }
+
+.header .nav a{font-size:clamp(12px,1.04vw,14px);font-weight:600}
+@media(max-width:1000px){.header .nav a{font-size:16px}}
