@@ -93,7 +93,7 @@ if(form && !location.pathname.startsWith('/admin')){
       <label>Số điện thoại *<input name="phone" autocomplete="tel" maxlength="25" type="tel" required></label>
       <label>Nhu cầu hợp tác<select name="interest"></select></label>
       <input type="hidden" name="email"><input type="hidden" name="message">
-      <button class="btn btn-dark" type="submit">Yêu cầu gọi lại ↗</button>
+      <button class="btn btn-dark" type="submit">Gửi thông tin</button>
       <p aria-live="polite">DAISYCO lưu thông tin để liên hệ tư vấn theo yêu cầu của bạn.</p>
     </form>`
   const short=quickRequest.querySelector('form')

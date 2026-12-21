@@ -392,7 +392,7 @@ html:has(#quickRequest[open]),body:has(#quickRequest[open]){overflow:hidden}
 /* Distinguish alternating sections from their cards */
 #cong-nghe,#san-pham,#lien-he,#hoi-dap,#kien-thuc,#chuyen-gia{background:linear-gradient(125deg,#c7e5d7,#def2e9);border-block:1px solid #9ec7b5}
 #dich-vu-gia-cong,#mau-thiet-ke,#ben-trong-nha-may,#ve-chung-toi{background:#eef8f3}
-#cong-nghe .process-card,#dcRail article,#kalGrid .product-card,.designGrid button,.knowledge-grid article,#lien-he .contact-form,.dcFaq details,.plantPair article{
+#cong-nghe .process-card,#dcRail article,#kalGrid .product-card,.designGrid button,.knowledge-grid article,#lien-he .contact-form,.dcFaq details,.machineRail article,.plantPair article{
  background:#fcfffd;border:1px solid #88b39e;border-radius:18px;box-shadow:0 5px 14px #103e2a17}
 .designGrid button,.plantPair article{padding:14px}
 .dcFaq details{padding:18px;margin-bottom:12px}
@@ -400,3 +400,6 @@ html:has(#quickRequest[open]),body:has(#quickRequest[open]){overflow:hidden}
 #lien-he .contact-form :is(input,select,textarea){border:1px solid #88b39e;background:#f3faf6}
 #cong-nghe details{border-color:#accdbc}
 @media(max-width:540px){.designGrid button{padding:8px}#quickRequest .contact-form{padding-bottom:16px}}
+.machineRail article{padding:12px 12px 20px}
+.machineRail article .plantPhoto{border-radius:11px}
+.machineRail article :is(h3,p){margin-inline:4px}
