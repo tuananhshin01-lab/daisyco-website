@@ -23,7 +23,7 @@ export class Content extends DurableObject {
   }
   async sendNotice(to,id,customer,created){
     if(!this.env.RESEND_API_KEY)return 'Thiếu RESEND_API_KEY trong Cloudflare Workers.'
-    const link='https://daisyco-website.daisycogroup.workers.dev/admin#thong-tin-dat-hang'
+    const link=siteOrigin+'/admin#thong-tin-dat-hang'
     try{
       const info=customer||{name:'Khách hàng mẫu',phone:'0900 000 000',email:'khach@example.com',
         interest:'Gia công mỹ phẩm',message:'Tôi cần tư vấn sản xuất 1.000 chai serum 30 ml và thiết kế nhãn.'}
@@ -154,9 +154,17 @@ export class Content extends DurableObject {
 async function hash(s){
   return crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))
 }
+const siteOrigin='https://daisycogroup.com'
+const aliases=new Set(['www.daisycogroup.com','daisyco-website.daisycogroup.workers.dev'])
 export default {
   async fetch(req,env){
     const u=new URL(req.url), p=u.pathname
+    if(aliases.has(u.hostname)||(u.hostname==='daisycogroup.com' && u.protocol==='http:')||p==='/index.html'){
+      const target=new URL(siteOrigin)
+      target.pathname=p==='/index.html'?'/':p
+      target.search=u.search
+      return Response.redirect(target.href,308)
+    }
     if(p.startsWith('/api/')){
       const route=req.method+' '+p
       const submit=route==='POST /api/inquiries'
@@ -187,7 +195,6 @@ export default {
     const page=Object.hasOwn(pages,p)?pages[p]:null
     if(!page && !/^\/slide-\d{3}\.webp$/.test(p)&&!['/','/admin','/admin/','/index.html','/script.js','/editor.js','/styles.css'].includes(p))
       return new Response('Not found',{status:404})
-    if(p==='/index.html')return Response.redirect(new URL('/',u).href,302)
     if(p==='/admin/') return Response.redirect(new URL('/admin',u).href,302)
     if(page||p.startsWith('/admin'))u.pathname='/'
     const res=await env.ASSETS.fetch(new Request(u,req))
@@ -197,6 +204,7 @@ export default {
     }})
     if(page){
       const [title,...ids]=page
+      html.on('head',{element(el){el.append('<link rel="canonical" href="'+siteOrigin+p+'">',{html:true})}})
       html.on('title',{element(el){el.setInnerContent(title+' | DAISYCO')}})
       html.on('meta[name="description"]',{element(el){if(p!=='/')el.setAttribute('content',title+' tại DAISYCO – Nhà máy gia công mỹ phẩm tại Nội Hoàng, Bắc Ninh.')}})
       html.on('main > section, main > aside',{element(el){
