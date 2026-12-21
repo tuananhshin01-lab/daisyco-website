@@ -57,7 +57,7 @@ function bindInquiry(form,status){
       if(!r.ok||!(await r.json()).ok)throw Error()
       contactSent=true
       try{sessionStorage.setItem('dcSent','1')}catch{}
-      if(quickRequest)quickRequest.hidden=true
+      if(quickRequest?.open)quickRequest.close()
       form.reset();nonce=null
       status.textContent='DAISYCO đã nhận yêu cầu của bạn. Cảm ơn bạn đã liên hệ!'
       if(typeof success.showModal==='function'){
@@ -83,11 +83,10 @@ if(form){
 }
 if(form && !location.pathname.startsWith('/admin')){
   try{contactSent=sessionStorage.getItem('dcSent')==='1'}catch{}
-  quickRequest=document.createElement('aside')
+  quickRequest=document.createElement('dialog')
   quickRequest.id='quickRequest'
-  quickRequest.hidden=true
   quickRequest.setAttribute('aria-labelledby','quickHeading')
-  quickRequest.innerHTML=`<button type="button" class="closeQuick" aria-label="Đóng tư vấn nhanh">×</button>
+  quickRequest.innerHTML=`<button type="button" class="closeQuick" autofocus aria-label="Đóng tư vấn nhanh">×</button>
     <form class="contact-form" id="shortInquiry" method="post" action="/api/inquiries">
       <h3 id="quickHeading">Tư vấn nhanh</h3>
       <label>Họ và tên *<input name="name" autocomplete="name" maxlength="120" required></label>
@@ -101,31 +100,43 @@ if(form && !location.pathname.startsWith('/admin')){
   for(const option of form.elements.interest.options)short.elements.interest.add(option.cloneNode(true))
   document.body.append(quickRequest)
   bindInquiry(short,short.querySelector('p'))
-  let timer
-  function dismiss(){
-    quickRequest.hidden=true
+  const interval=35000
+  let timer, due=Date.now()+interval
+  try{
+    const saved=Number(sessionStorage.getItem('dcNextContact'))
+    if(saved>0 && saved<due)due=saved
+  }catch{}
+  function schedule(){
     clearTimeout(timer)
-    if(!contactSent)timer=setTimeout(showQuick,35000)
-  }
-  function checkQuick(){
-    const rect=form.getBoundingClientRect()
-    const busy=document.hidden||document.fullscreenElement||document.querySelector('dialog[open],.nav.open,#quickContact.open')||
-      (rect.height && rect.top<innerHeight && rect.bottom>0)||form.contains(document.activeElement)||form.querySelector('button:disabled')
-    if(busy&&!quickRequest.hidden)dismiss()
-    return busy
+    if(contactSent||quickRequest.open)return
+    try{sessionStorage.setItem('dcNextContact',String(due))}catch{}
+    timer=setTimeout(showQuick,Math.max(0,due-Date.now()))
   }
   function showQuick(){
-    if(contactSent)return
-    if(checkQuick()){dismiss();return}
-    quickRequest.hidden=false
+    if(contactSent||quickRequest.open||document.hidden)return
+    if(document.fullscreenElement||document.querySelector('dialog[open]')||
+       form.matches(':focus-within')||form.querySelector('button:disabled')||short.querySelector('button:disabled')){
+      timer=setTimeout(showQuick,1000)
+      return
+    }
+    quickRequest.showModal()
   }
-  quickRequest.querySelector('.closeQuick').onclick=dismiss
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!quickRequest.hidden)dismiss()})
-  new IntersectionObserver(checkQuick).observe(form)
-  document.addEventListener('visibilitychange',checkQuick)
-  document.addEventListener('fullscreenchange',checkQuick)
-  document.addEventListener('click',()=>{if(!quickRequest.hidden)checkQuick()})
-  dismiss()
+  quickRequest.querySelector('.closeQuick').onclick=()=>quickRequest.close()
+  quickRequest.addEventListener('close',()=>{
+    due=Date.now()+interval
+    schedule()
+  })
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule()})
+  window.addEventListener('pageshow',event=>{
+    if(!event.persisted)return
+    try{
+      contactSent=sessionStorage.getItem('dcSent')==='1'
+      due=Number(sessionStorage.getItem('dcNextContact'))||due
+    }catch{}
+    if(quickRequest.open)quickRequest.close()
+    else schedule()
+  })
+  schedule()
 }
 
 ;(()=>{

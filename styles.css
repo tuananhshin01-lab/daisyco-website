@@ -377,14 +377,26 @@ button.filmToggle[hidden]{display:none}
 #dcRail article{background:#e9f5ef;padding:12px 12px 22px}
 #dcRail article :is(h3,p){padding-inline:8px}
 #dcRail .dcPic,.contact-form :is(input,select,textarea),.contact-form .btn{border-radius:12px}
-#quickRequest{position:fixed;z-index:45;right:82px;bottom:20px;width:min(362px,calc(100vw - 104px));max-height:88dvh;overflow:auto;box-shadow:0 14px 55px #102e2540;border-radius:22px;background:#f4faf7;color:#173f32}
-#quickRequest[hidden]{display:none}
-#quickRequest .contact-form{padding:22px;border-top:5px solid #245e49}
-#quickRequest h3{font:600 26px/1.3 Georgia,serif;padding-right:38px}
+html:has(#quickRequest[open]),body:has(#quickRequest[open]){overflow:hidden}
+#quickRequest{position:fixed;inset:0;margin:auto;padding:0;border:0;width:min(430px,calc(100vw - 28px));max-width:none;max-height:92vh;max-height:92dvh;overflow:auto;overscroll-behavior:contain;box-shadow:0 24px 85px #031f1b80;border-radius:22px;background:#f7fffb;color:#173f32}
+#quickRequest::backdrop{background:rgba(4,31,25,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#quickRequest .contact-form{padding:0 clamp(20px,5vw,30px) 24px;border:0;background:#f7fffb}
+#quickRequest h3{font:600 26px/1.3 Georgia,serif;margin:0 clamp(-30px,-5vw,-20px) 18px;padding:20px 60px 20px clamp(20px,5vw,30px);background:#124635;color:white}
 #quickRequest label{font:600 14px/1.4 var(--dc-copy);margin:12px 0;color:#204534}
-#quickRequest :is(input:not([type=hidden]),select){margin-top:4px;font:16px var(--dc-copy);padding:10px;border-color:#bfd8cd}
+#quickRequest :is(input:not([type=hidden]),select){margin-top:4px;font:16px var(--dc-copy);padding:10px;border-color:#77a995}
 #quickRequest p{font:14px/1.45 var(--dc-copy);margin:12px 0 0;color:#375949}
 #quickRequest .btn{font-size:16px;justify-content:center}
 .closeQuick{position:absolute;right:12px;top:14px;border:none;border-radius:50%;width:40px;height:40px;background:#dceee5;color:#164032;font:26px Arial;cursor:pointer}
-@media(max-width:800px){.dcAddresses{grid-template-columns:1fr;gap:20px}#quickRequest{right:12px;bottom:12px;width:min(362px,calc(100vw - 24px));max-height:90dvh}}
+@media(max-width:800px){.dcAddresses{grid-template-columns:1fr;gap:20px}}
 #shortInquiry input[type=hidden]{display:none}
+/* Distinguish alternating sections from their cards */
+#cong-nghe,#san-pham,#lien-he,#hoi-dap,#kien-thuc,#chuyen-gia{background:linear-gradient(125deg,#c7e5d7,#def2e9);border-block:1px solid #9ec7b5}
+#dich-vu-gia-cong,#mau-thiet-ke,#ben-trong-nha-may,#ve-chung-toi{background:#eef8f3}
+#cong-nghe .process-card,#dcRail article,#kalGrid .product-card,.designGrid button,.knowledge-grid article,#lien-he .contact-form,.dcFaq details,.plantPair article{
+ background:#fcfffd;border:1px solid #88b39e;border-radius:18px;box-shadow:0 5px 14px #103e2a17}
+.designGrid button,.plantPair article{padding:14px}
+.dcFaq details{padding:18px;margin-bottom:12px}
+#cong-nghe summary,#dcRail article p,.plant:not(.visit) p:not(.eyebrow),#lien-he .contact-detail small{color:#163e31}
+#lien-he .contact-form :is(input,select,textarea){border:1px solid #88b39e;background:#f3faf6}
+#cong-nghe details{border-color:#accdbc}
+@media(max-width:540px){.designGrid button{padding:8px}#quickRequest .contact-form{padding-bottom:16px}}
