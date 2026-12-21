@@ -214,13 +214,19 @@ export default {
       }})
       html.on('a[href^="#"]',{element(el){
         const hash=el.getAttribute('href'), id=hash.slice(1)
+        if(p==='/' && id==='oem-odm' && el.hasAttribute('data-home-services')){el.setAttribute('href','#dich-vu-gia-cong');return}
         const route=routes[id]
         if(!route||ids.includes(id))return
         el.setAttribute('href',route+(pages[route][1]===id?'':hash))
       }})
-      if(p==='/')html.on('main',{element(el){
-        el.append('<div class="factoryNext"><a href="/gia-cong">Dịch vụ gia công →</a><a href="/san-pham">Mẫu sản phẩm →</a><a href="/lien-he">Liên hệ nhà máy →</a></div>',{html:true})
-      }})
+      if(p==='/'){
+        html.on('#dich-vu-gia-cong',{element(el){
+          el.append('<a class="under-link" href="/gia-cong">Tìm hiểu gia công OEM/ODM →</a>',{html:true})
+        }})
+        html.on('#san-pham',{element(el){
+          el.append('<a class="under-link" href="/san-pham#mau-thiet-ke">Xem thêm bộ mẫu thiết kế →</a>',{html:true})
+        }})
+      }
     }
     return html.transform(secure(res))
   }
@@ -270,7 +276,7 @@ async function playFilm(req,env,path){
 }
 
 const pages={
-  '/':['Nhà máy gia công mỹ phẩm tại Bắc Ninh','trang-chu','nha-may','tham-quan','cong-nghe','ben-trong-nha-may'],
+  '/':['Nhà máy gia công mỹ phẩm tại Bắc Ninh','trang-chu','nha-may','tham-quan','cong-nghe','ben-trong-nha-may','dich-vu-gia-cong','san-pham','lien-he'],
   '/gioi-thieu':['Về DAISYCO và đội ngũ nghiên cứu','ve-chung-toi','chuyen-gia'],
   '/gia-cong':['Dịch vụ gia công mỹ phẩm OEM/ODM','oem-odm','dich-vu-gia-cong'],
   '/san-pham':['Sản phẩm và mẫu thiết kế','san-pham','mau-thiet-ke'],

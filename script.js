@@ -412,7 +412,7 @@ if(location.pathname==='/'){
   }
   function followBookmark(){
     const id=location.hash.slice(1)
-    if(Object.hasOwn(legacyLinks,id))location.replace('/'+legacyLinks[id]+location.search+location.hash)
+    if(!document.getElementById(id) && Object.hasOwn(legacyLinks,id))location.replace('/'+legacyLinks[id]+location.search+location.hash)
   }
   followBookmark()
   window.addEventListener('hashchange',followBookmark)

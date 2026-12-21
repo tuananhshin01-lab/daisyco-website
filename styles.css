@@ -341,7 +341,4 @@ button.filmToggle[hidden]{display:none}
 .partnerTerms strong{display:block;color:#f6d694}
 .partnerTerms .btn{border-radius:32px;font-size:15px}
 @media(max-width:850px){.partnerGrid{grid-template-columns:1fr;gap:24px}.partnerChoices button{padding:12px;font-size:14px}}
-.factoryNext{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;padding:32px 5% 48px;background:#f8f7f1}
-.factoryNext a{border:1px solid #90a899;border-radius:30px;padding:14px 22px;text-decoration:none;color:#153e33;font:600 15px Arial,sans-serif}
-.factoryNext a:last-child,.factoryNext a:hover{background:#153e33;color:white}
-@media(max-width:620px){.factoryNext a{width:100%;text-align:center}}
+#dich-vu-gia-cong>.under-link,#san-pham>.under-link{display:flex;width:fit-content;margin:28px auto 0;color:#173f32;font-size:15px}
