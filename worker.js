@@ -224,7 +224,7 @@ export default {
           el.append('<a class="under-link" href="/gia-cong">Tìm hiểu gia công OEM/ODM →</a>',{html:true})
         }})
         html.on('#san-pham',{element(el){
-          el.append('<a class="under-link" href="/san-pham#mau-thiet-ke">Xem thêm bộ mẫu thiết kế →</a>',{html:true})
+          el.append('<a class="under-link" href="#mau-thiet-ke">Xem thêm bộ mẫu thiết kế →</a>',{html:true})
         }})
       }
     }
@@ -276,7 +276,7 @@ async function playFilm(req,env,path){
 }
 
 const pages={
-  '/':['Nhà máy gia công mỹ phẩm tại Bắc Ninh','trang-chu','nha-may','tham-quan','cong-nghe','ben-trong-nha-may','dich-vu-gia-cong','san-pham','lien-he'],
+  '/':['Nhà máy gia công mỹ phẩm tại Bắc Ninh','trang-chu','nha-may','tham-quan','cong-nghe','ben-trong-nha-may','dich-vu-gia-cong','san-pham','mau-thiet-ke','lien-he'],
   '/gioi-thieu':['Về DAISYCO và đội ngũ nghiên cứu','ve-chung-toi','chuyen-gia'],
   '/gia-cong':['Dịch vụ gia công mỹ phẩm OEM/ODM','oem-odm','dich-vu-gia-cong'],
   '/san-pham':['Sản phẩm và mẫu thiết kế','san-pham','mau-thiet-ke'],
