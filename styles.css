@@ -357,3 +357,12 @@ button.filmToggle[hidden]{display:none}
 .processNext a{font-size:15px;border-radius:30px;flex-shrink:0}
 @media(max-width:1100px){#cong-nghe .process-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){#cong-nghe .process-grid{grid-template-columns:1fr}.processNext{flex-direction:column;align-items:start}#cong-nghe .stepPic{aspect-ratio:2.1}}
+#cong-nghe .process-card details{margin:0 18px}
+#cong-nghe .process-card{padding-bottom:8px}
+#cong-nghe .process-card h3{min-height:2.64em}
+#cong-nghe summary{padding:10px 0;justify-content:flex-start}
+#cong-nghe summary:before{content:attr(data-step);font:700 13px Arial;color:#815b22}
+#cong-nghe summary:after{margin-left:auto}
+#cong-nghe .stepPic{aspect-ratio:3/2}
+#cong-nghe .stepPic[data-photo="process955"] img{object-position:center 56%}
+@media(max-width:680px){#cong-nghe .process-card h3{min-height:0}}
