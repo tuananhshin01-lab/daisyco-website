@@ -403,3 +403,40 @@ html:has(#quickRequest[open]),body:has(#quickRequest[open]){overflow:hidden}
 .machineRail article{padding:12px 12px 20px}
 .machineRail article .plantPhoto{border-radius:11px}
 .machineRail article :is(h3,p){margin-inline:4px}
+
+/* Compact homepage rhythm. Keep the hero and gallery controls independent. */
+main:has(> #trang-chu)>section:not(.hero){padding-block:clamp(22px,2.5vw,40px)}
+#nha-may{row-gap:18px;column-gap:5%}
+#nha-may .tourLink{margin-block:4px}
+#nha-may .factory-copy>p:not(.eyebrow){margin:12px 0 16px}
+#nha-may h2{margin-bottom:12px}
+main:has(> #trang-chu) :is(.plantHead,.section-heading,.dcHead,.kalHead){margin-bottom:18px;row-gap:12px}
+main:has(> #trang-chu) :is(.eyebrow,.dcTag){margin-bottom:10px}
+main:has(> #trang-chu) :is(.plantHead,.section-heading)>p{margin-block:0}
+main:has(> #trang-chu) .plant>.inlineFilm{margin-bottom:16px;width:min(100%,840px)}
+.machineGallery{margin-top:24px;padding-top:16px}
+.machineRail{padding-block:14px}
+#dcRail,.tourStrip,.designGrid{padding-bottom:14px}
+#san-pham>.under-link,#dich-vu-gia-cong>.under-link{margin-top:14px}
+#tham-quan{background:#e1f1e9;color:#143e31}
+#tham-quan :is(h2 em,.eyebrow){color:#72521d}
+#tham-quan .tourStrip{scrollbar-color:#47775e #c6dfd2}
+#tham-quan .tourNav button{color:#173f32;border-color:#639480;background:white}
+#tham-quan .tourNav button:hover{background:#173f32;color:white}
+main:has(> #trang-chu) :is(#cong-nghe,#dich-vu-gia-cong,#mau-thiet-ke){background:#173f32;border:0}
+main:has(> #trang-chu) :is(#cong-nghe,#dich-vu-gia-cong,#mau-thiet-ke) :is(h2,.sampleNote,.section-heading>p,.processNext small,.under-link){color:#f4fbf7}
+main:has(> #trang-chu) :is(#cong-nghe,#dich-vu-gia-cong,#mau-thiet-ke) :is(h2 em,.eyebrow,.dcTag,.kalTag){color:#f6d694}
+#cong-nghe .processNext .btn{background:#dbefe4;color:#123f31}
+main:has(> #trang-chu) .dcControls button{background:#f5fcf8;color:#173f32;border-color:#abcdbb}
+main:has(> #trang-chu) .dcControls button:hover{background:#f6d694}
+@media(max-width:760px){
+ #tham-quan .tourNav{position:static}
+ #tham-quan .plantHead{grid-template-columns:1fr auto;gap:8px;align-items:end}
+ #tham-quan .tourNav{gap:5px}
+ #tham-quan .tourNav button{width:40px;height:40px}
+ #tham-quan h2{font-size:clamp(26px,6vw,34px)}
+ #dich-vu-gia-cong .dcControls{position:static}
+ #dich-vu-gia-cong .dcHead{flex-wrap:wrap}
+ #dich-vu-gia-cong .dcHead>div:first-child{min-width:0}
+ #lien-he{row-gap:20px}
+}
