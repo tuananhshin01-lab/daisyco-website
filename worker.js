@@ -43,7 +43,7 @@ export class Content extends DurableObject {
         method:'POST',signal:AbortSignal.timeout(8000),
         headers:{Authorization:'Bearer '+this.env.RESEND_API_KEY,'Content-Type':'application/json',
           'Idempotency-Key':id?'daisyco-inquiry-'+id:crypto.randomUUID()},
-        body:JSON.stringify({from:this.env.NOTIFY_FROM||'DAISYCO <onboarding@resend.dev>',to:[to],
+        body:JSON.stringify({from:this.env.NOTIFY_FROM||'DAISYCO <thongbao@daisycogroup.com>',to:[to],
           subject:id?'DAISYCO | Yêu cầu mới #'+id:'DAISYCO | Kiểm tra thông báo',
           text:text+'\n\n— DAISYCO —\nXem trong trang quản trị:\n'+link})
       })
