@@ -100,16 +100,23 @@ if(form && !location.pathname.startsWith('/admin')){
   for(const option of form.elements.interest.options)short.elements.interest.add(option.cloneNode(true))
   document.body.append(quickRequest)
   bindInquiry(short,short.querySelector('p'))
-  const firstDelay=35000, repeatDelay=4*60*1000
-  let timer, due=Date.now()+firstDelay
-  try{
-    const saved=Number(sessionStorage.getItem('dcNextContact'))
-    if(saved>0 && saved<=Date.now()+repeatDelay)due=saved
-  }catch{}
+  const firstDelay=30000, step=5000
+  let timer, delay=firstDelay, due=Date.now()+delay
+  function restoreReminder(){
+    try{
+      const saved=JSON.parse(sessionStorage.getItem('dcReminderV2'))
+      if(saved && Number.isSafeInteger(saved.delay) && saved.delay>=firstDelay &&
+         saved.due>0 && saved.due<=Date.now()+saved.delay){
+        delay=saved.delay
+        due=saved.due
+      }
+    }catch{}
+  }
+  restoreReminder()
   function schedule(){
     clearTimeout(timer)
     if(contactSent||quickRequest.open)return
-    try{sessionStorage.setItem('dcNextContact',String(due))}catch{}
+    try{sessionStorage.setItem('dcReminderV2',JSON.stringify({delay,due}))}catch{}
     timer=setTimeout(showQuick,Math.max(0,due-Date.now()))
   }
   function showQuick(){
@@ -124,7 +131,9 @@ if(form && !location.pathname.startsWith('/admin')){
   }
   quickRequest.querySelector('.closeQuick').onclick=()=>quickRequest.close()
   quickRequest.addEventListener('close',()=>{
-    due=Date.now()+repeatDelay
+    if(contactSent)return
+    delay+=step
+    due=Date.now()+delay
     schedule()
   })
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule()})
@@ -132,7 +141,7 @@ if(form && !location.pathname.startsWith('/admin')){
     if(!event.persisted)return
     try{
       contactSent=sessionStorage.getItem('dcSent')==='1'
-      due=Number(sessionStorage.getItem('dcNextContact'))||due
+      restoreReminder()
     }catch{}
     if(quickRequest.open)quickRequest.close()
     else schedule()

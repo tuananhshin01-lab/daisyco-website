@@ -243,7 +243,8 @@ html:has(.packView[open]){overflow:hidden}
 .designClose,.designSplit{grid-area:1/1}
 .designClose{justify-self:end;align-self:start;margin-right:10px}
 .designInfo{background:#f1f8f5;padding:54px 9% 36px;align-self:stretch;display:flex;flex-direction:column;justify-content:center;font:15px/1.6 Arial,sans-serif}
-.designInfo h2{margin:12px 0}
+#mau-thiet-ke #designName{margin:12px 0;color:#143e31;font-weight:700;line-height:1.22;overflow-wrap:anywhere}
+#mau-thiet-ke .designInfo .kalTag{color:#70501d;font-weight:700;font-size:13px}
 .designInfo dl{display:grid;grid-template-columns:40% 60%;margin:16px 0}
 .designInfo dt,.designInfo dd{border-top:1px solid #d7ddd4;padding:10px 0;margin:0}
 .designInfo dd{font-weight:bold}
@@ -424,8 +425,8 @@ main:has(> #trang-chu) .plant>.inlineFilm{margin-bottom:16px;width:min(100%,840p
 #tham-quan .tourNav button{color:#173f32;border-color:#639480;background:white}
 #tham-quan .tourNav button:hover{background:#173f32;color:white}
 main:has(> #trang-chu) :is(#cong-nghe,#dich-vu-gia-cong,#mau-thiet-ke){background:#173f32;border:0}
-main:has(> #trang-chu) :is(#cong-nghe,#dich-vu-gia-cong,#mau-thiet-ke) :is(h2,.sampleNote,.section-heading>p,.processNext small,.under-link){color:#f4fbf7}
-main:has(> #trang-chu) :is(#cong-nghe,#dich-vu-gia-cong,#mau-thiet-ke) :is(h2 em,.eyebrow,.dcTag,.kalTag){color:#f6d694}
+main:has(> #trang-chu) :is(#cong-nghe,#dich-vu-gia-cong,#mau-thiet-ke) :is(h2,.sampleNote,.section-heading>p,.processNext small,.under-link):not(dialog *){color:#f4fbf7}
+main:has(> #trang-chu) :is(#cong-nghe,#dich-vu-gia-cong,#mau-thiet-ke) :is(h2 em,.eyebrow,.dcTag,.kalTag):not(dialog *){color:#f6d694}
 #cong-nghe .processNext .btn{background:#dbefe4;color:#123f31}
 main:has(> #trang-chu) .dcControls button{background:#f5fcf8;color:#173f32;border-color:#abcdbb}
 main:has(> #trang-chu) .dcControls button:hover{background:#f6d694}
