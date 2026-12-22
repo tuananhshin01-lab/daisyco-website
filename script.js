@@ -75,6 +75,13 @@ function bindInquiry(form,status){
 
 
 if(form){
+  const q=new URLSearchParams(location.search)
+  if(q.get('interest')==='tour')form.elements.interest.value='Tham quan nhà máy'
+  const productNames={"serum-kalise":"Serum Kalise","kem-duong-kalise":"Kem dưỡng Kalise","nuoc-tay-trang-kalise":"Nước tẩy trang Kalise","toner-duong-da":"Toner dưỡng da","kem-duong-nhan-sam":"Kem dưỡng nhân sâm","sua-rua-mat":"Sữa rửa mặt","serum-vitamin-b5":"Serum Vitamin B5","serum-vitamin-c":"Serum Vitamin C","kem-chong-nang":"Kem chống nắng","xit-chong-nang":"Xịt chống nắng","chai-voi-nhan":"Chai vòi nhấn","bo-chai-voi-xit":"Bộ chai vòi xịt","kem-duong-mya":"Kem dưỡng da Mya","toner-mya":"Toner Mya","sua-duong-mya":"Sữa dưỡng da Mya"}
+  if(Object.hasOwn(productNames,q.get('product'))){
+    form.elements.interest.value='Gia công OEM/ODM'
+    form.elements.message.value='Tôi quan tâm đến mẫu '+productNames[q.get('product')]+'. '
+  }
   bindInquiry(form,document.getElementById('formStatus'))
   document.querySelector('.requestTour')?.addEventListener('click',()=>{
     form.elements.interest.value='Tham quan nhà máy'
@@ -151,10 +158,9 @@ if(form && !location.pathname.startsWith('/admin')){
 
 ;(()=>{
   const hero=document.querySelector('.hero')
-  if(!hero)return
-  const intro=hero.querySelector('.introFilm')
-  const frames=[intro,...hero.querySelectorAll('.frame')]
-  const toggle=hero.querySelector('.filmToggle')
+  const intro=hero?.querySelector('.introFilm')
+  const frames=hero?[intro,...hero.querySelectorAll('.frame')]:[]
+  const toggle=hero?.querySelector('.filmToggle')
   let editing=location.pathname==='/admin', timer, stopped=false, visible=false
   function player(video,key,button){
     let manuallyPaused=false, active=false, hd=!video.canPlayType('video/mp4; codecs="hvc1.1.6.L150.B0"')
@@ -190,16 +196,17 @@ if(form && !location.pathname.startsWith('/admin')){
     if(video!==intro)button.onclick=togglePlay
     return {togglePlay,setActive(value){active=value;sync()}}
   }
-  const [prev,next]=hero.querySelectorAll('.galleryNav>button')
-  const dots=hero.querySelector('.galleryDots')
+  const [prev,next]=hero?.querySelectorAll('.galleryNav>button')||[]
+  const dots=hero?.querySelector('.galleryDots')
   let current=0,start=null
-  const banner=player(intro,'home',toggle)
+  const banner=intro?player(intro,'machines',toggle):null
   const films=[...document.querySelectorAll('.inlineFilm')].map(el=>{
     const control=player(el.querySelector('video'),el.dataset.film,el.querySelector('button'))
     return {el,control,visible:false}
   })
   function refresh(){
     clearTimeout(timer)
+    if(!hero){films.forEach(f=>f.control.setActive(f.visible));return}
     banner.setActive(visible && current===0)
     toggle.hidden=editing
     if(current!==0){
@@ -209,13 +216,13 @@ if(form && !location.pathname.startsWith('/admin')){
     }else toggle.textContent=intro.paused?'▶  Phát video':'Ⅱ  Tạm dừng'
     films.forEach(f=>f.control.setActive(f.visible))
   }
-  toggle.onclick=()=>{
+  if(toggle)toggle.onclick=()=>{
     if(!current)banner.togglePlay()
     else{stopped=!stopped;refresh()}
   }
-  intro.onended=()=>{if(!current)show(1)}
+  if(intro)intro.onended=()=>{if(!current)show(1)}
   document.addEventListener('visibilitychange',refresh)
-  window.addEventListener('daisyco-preview',e=>{editing=!e.detail;document.querySelector(".factory-image .inlineFilm").hidden=editing;show(editing?1:0)})
+  window.addEventListener('daisyco-preview',e=>{editing=!e.detail;const f=document.querySelector(".factory-image .inlineFilm");if(f)f.hidden=editing;if(hero)show(editing?1:0);else refresh()})
   const observer=new IntersectionObserver(entries=>{
     for(const e of entries){
       const active=e.intersectionRatio>=0.35
@@ -224,7 +231,7 @@ if(form && !location.pathname.startsWith('/admin')){
     }
     refresh()
   },{threshold:[0,0.35]})
-  observer.observe(hero)
+  if(hero)observer.observe(hero)
   films.forEach(f=>observer.observe(f.el))
   function show(index){
     current=(index+frames.length)%frames.length
@@ -237,6 +244,7 @@ if(form && !location.pathname.startsWith('/admin')){
     })
     refresh()
   }
+  if(!hero){refresh();return}
   frames.forEach((el,i)=>{
     const b=document.createElement('button')
     b.setAttribute('aria-label',i===0?'Video giới thiệu':'Ảnh '+i+' / '+(frames.length-1)+' – '+el.querySelector('img').alt)
@@ -263,7 +271,7 @@ if(form && !location.pathname.startsWith('/admin')){
     if(Math.abs(dx)>38&&Math.abs(dx)>Math.abs(dy)*1.3)show(current+(dx<0?1:-1))
     start=null
   })
-  document.querySelector(".factory-image .inlineFilm").hidden=editing
+  const factoryFilm=document.querySelector(".factory-image .inlineFilm");if(factoryFilm)factoryFilm.hidden=editing
   show(editing?1:0)
 })()
 
@@ -383,6 +391,7 @@ if(form && !location.pathname.startsWith('/admin')){
    card.onclick=()=>{
      images=card.dataset.images.split(' ')
      name=card.querySelector('span').textContent
+     const detailLink=modal.querySelector('.productPageLink');if(detailLink){detailLink.href='/san-pham/'+(card.dataset.slug||'');detailLink.hidden=!card.dataset.slug}
      const [desc,form,color,spec]=details[images[0].match(/\d+/)[0]]
      modal.querySelector('h2').textContent=name
      modal.querySelector('.designDesc').textContent=desc
@@ -418,7 +427,7 @@ if(form && !location.pathname.startsWith('/admin')){
    if(e.key==='ArrowLeft')prev.click()
    if(e.key==='ArrowRight')next.click()
  }
- close.onclick=modal.querySelector('a').onclick=()=>modal.close()
+ close.onclick=()=>modal.close();modal.querySelectorAll('a').forEach(a=>a.onclick=()=>modal.close())
 })()
 
 ;(()=>{
@@ -490,7 +499,7 @@ if(location.pathname==='/'){
   const legacyLinks={
     've-chung-toi':'gioi-thieu','chuyen-gia':'gioi-thieu','oem-odm':'gia-cong',
     'dich-vu-gia-cong':'gia-cong','san-pham':'san-pham','mau-thiet-ke':'san-pham',
-    'nha-phan-phoi':'phan-phoi','kien-thuc':'kien-thuc',blog:'blog','hoi-dap':'hoi-dap','lien-he':'lien-he'
+    'cong-nghe':'quy-trinh','tham-quan':'tham-quan','nha-phan-phoi':'phan-phoi','kien-thuc':'kien-thuc',blog:'blog','hoi-dap':'hoi-dap','lien-he':'lien-he'
   }
   function followBookmark(){
     const id=location.hash.slice(1)
