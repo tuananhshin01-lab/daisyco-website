@@ -128,8 +128,83 @@ export class Content extends DurableObject {
     }
     return reply({ok:true},201)
   }
+  async adminAuth(req){
+    const sql=this.sql, path=new URL(req.url).pathname, now=Date.now()
+    sql.exec('CREATE TABLE IF NOT EXISTS admin_credentials(slot INTEGER PRIMARY KEY, salt TEXT NOT NULL, verifier TEXT NOT NULL)')
+    sql.exec('CREATE TABLE IF NOT EXISTS admin_sessions(token_hash TEXT PRIMARY KEY, expires INTEGER NOT NULL)')
+    sql.exec('CREATE TABLE IF NOT EXISTS admin_throttle(rate_key TEXT PRIMARY KEY, until_ms INTEGER NOT NULL, hits INTEGER NOT NULL)')
+    const current=()=>sql.exec('SELECT salt,verifier FROM admin_credentials WHERE slot=1').toArray()[0]||null
+    const version=row=>row?.verifier||'initial'
+    const validPassword=value=>typeof value==='string' && value.length>=16 && value.length<=512 && !!value.trim()
+    const compare=async(password,row)=>{
+      if(!validPassword(password))return false
+      if(!row){
+        if(!this.env.ADMIN_PASSWORD || this.env.ADMIN_PASSWORD.length<16)return false
+        return crypto.subtle.timingSafeEqual(await hash(password),await hash(this.env.ADMIN_PASSWORD))
+      }
+      const bytes=await passwordVerifier(password,fromHex(row.salt))
+      return crypto.subtle.timingSafeEqual(bytes,fromHex(row.verifier))
+    }
+    const sessionHash=async()=>{
+      const auth=req.headers.get('Authorization')||''
+      if(!/^Bearer [a-f0-9]{64}$/.test(auth))return null
+      return toHex(await hash(auth.slice(7)))
+    }
+    const activeSession=key=>key && sql.exec('SELECT 1 AS valid FROM admin_sessions WHERE token_hash=? AND expires>?',key,Date.now()).toArray().length>0
+    const issue=async()=>{
+      const token=toHex(crypto.getRandomValues(new Uint8Array(32)))
+      return {token,key:toHex(await hash(token))}
+    }
+    const saveSession=session=>{
+      sql.exec('DELETE FROM admin_sessions WHERE expires<=?',Date.now())
+      sql.exec('INSERT INTO admin_sessions VALUES(?,?)',session.key,Date.now()+8*60*60*1000)
+      return reply({ok:true,token:session.token})
+    }
+    if(path==='/api/admin/verify' || path==='/api/admin/logout'){
+      const key=await sessionHash()
+      if(!activeSession(key))return reply({},401)
+      if(path.endsWith('/logout'))sql.exec('DELETE FROM admin_sessions WHERE token_hash=?',key)
+      return reply({ok:true})
+    }
+    if(!['/api/admin/login','/api/admin/password'].includes(path))return reply({},404)
+    const oldRow=current()
+    if(!oldRow&&(!this.env.ADMIN_PASSWORD||this.env.ADMIN_PASSWORD.length<16))return reply({},503)
+    const raw=await req.text()
+    if(raw.length>5000)return reply({},413)
+    let d
+    try{d=JSON.parse(raw)}catch{return reply({},400)}
+    if(!d||typeof d!=='object')return reply({},400)
+    const change=path==='/api/admin/password'
+    const key=change?await sessionHash():null
+    if(change&&!activeSession(key))return reply({},401)
+    const rateKey=(change?'change:':'login:')+(req.headers.get('X-Admin-Rate')||'local')
+    sql.exec('DELETE FROM admin_throttle WHERE until_ms<=?',now)
+    const hits=sql.exec('INSERT INTO admin_throttle VALUES(?,?,1) ON CONFLICT(rate_key) DO UPDATE SET hits=hits+1 RETURNING hits',rateKey,now+15*60*1000).one().hits
+    if(hits>10)return reply({},429)
+    if(change){
+      if(!validPassword(d.newPassword)||d.newPassword!==d.confirmPassword||d.newPassword===d.oldPassword)return reply({},400)
+      if(!await compare(d.oldPassword,oldRow))return reply({},401)
+      const salt=crypto.getRandomValues(new Uint8Array(16))
+      const verifier=toHex(await passwordVerifier(d.newPassword,salt))
+      const next=await issue()
+      // Serialize the write and invalidate all outstanding sessions, even during concurrent changes.
+      if(version(current())!==version(oldRow)||!activeSession(key))return reply({},401)
+      return this.ctx.storage.transactionSync(()=>{
+        sql.exec('INSERT OR REPLACE INTO admin_credentials VALUES(1,?,?)',toHex(salt),verifier)
+        sql.exec('DELETE FROM admin_sessions')
+        sql.exec('DELETE FROM admin_throttle WHERE rate_key=?',rateKey)
+        return saveSession(next)
+      })
+    }
+    if(!await compare(d.password,oldRow))return reply({},401)
+    const next=await issue()
+    if(version(current())!==version(oldRow))return reply({},401)
+    sql.exec('DELETE FROM admin_throttle WHERE rate_key=?',rateKey)
+    return saveSession(next)
+  }
   async fetch(req){
     const path=new URL(req.url).pathname
+    if(path.startsWith('/api/admin/'))return this.adminAuth(req)
     if(path.startsWith('/api/inquiries'))return this.inquiries(req)
     if(req.method==='GET')return reply(this.read(path==='/api/live'?'live':'draft'))
     const raw=await req.text()
@@ -154,6 +229,12 @@ export class Content extends DurableObject {
 async function hash(s){
   return crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))
 }
+function toHex(bytes){return Array.from(new Uint8Array(bytes.buffer||bytes,bytes.byteOffset||0,bytes.byteLength),b=>b.toString(16).padStart(2,'0')).join('')}
+function fromHex(s){return Uint8Array.from(s.match(/.{2}/g)||[],b=>parseInt(b,16))}
+async function passwordVerifier(password,salt){
+  const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveBits'])
+  return crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations:100000},key,256)
+}
 const siteOrigin='https://daisycogroup.com'
 const aliases=new Set(['www.daisycogroup.com','daisyco-website.daisycogroup.workers.dev'])
 export default {
@@ -171,6 +252,15 @@ export default {
     if(p.startsWith('/api/')){
       const route=req.method+' '+p
       const submit=route==='POST /api/inquiries'
+      const authRoutes=['POST /api/admin/login','POST /api/admin/password','POST /api/admin/logout']
+      if(p.startsWith('/api/admin/')){
+        if(!authRoutes.includes(route))return reply({},404)
+        if(req.headers.get('Origin')!==u.origin||req.headers.get('Content-Type')!=='application/json')return reply({},403)
+        if(Number(req.headers.get('Content-Length'))>20000)return reply({},413)
+        const headers=new Headers(req.headers)
+        headers.set('X-Admin-Rate',toHex(await hash(req.headers.get('CF-Connecting-IP')||'local')))
+        return env.CONTENT.getByName('private-admin-auth').fetch(new Request(req,{headers}))
+      }
       if(p.startsWith('/api/inquiries')&&req.method==='POST'){
         if(req.headers.get('Origin')!==u.origin||req.headers.get('Content-Type')!=='application/json')return reply({},403)
         if(!req.headers.has('Content-Length')||Number(req.headers.get('Content-Length'))>24000)return reply({},413)
@@ -184,10 +274,8 @@ export default {
       }
       if(route!=='GET /api/live'){
         if(!['GET /api/inquiries/mail','POST /api/inquiries/mail','GET /api/inquiries/summary','POST /api/inquiries/search','POST /api/inquiries/stage','GET /api/draft','POST /api/draft','POST /api/publish'].includes(route))return reply({},404)
-        if(!env.ADMIN_PASSWORD || env.ADMIN_PASSWORD.length<16)return reply({},503)
-        // Client sends a SHA-256 digest so Unicode passwords work in HTTP headers.
-        const key=Array.from(new Uint8Array(await hash(env.ADMIN_PASSWORD)),b=>b.toString(16).padStart(2,'0')).join('')
-        if(!crypto.subtle.timingSafeEqual(await hash(req.headers.get('Authorization')||''),await hash('Bearer '+key)))return reply({},401)
+        const verified=await env.CONTENT.getByName('private-admin-auth').fetch(new Request(new URL('/api/admin/verify',u),{headers:{Authorization:req.headers.get('Authorization')||''}}))
+        if(!verified.ok)return reply({},verified.status)
         if(req.method==='POST' && (req.headers.get('Origin')!==u.origin ||
           req.headers.get('Content-Type')!=='application/json'))return reply({},403)
         if(Number(req.headers.get('Content-Length'))>limit)return reply({},413)
@@ -205,7 +293,7 @@ export default {
     const res=await env.ASSETS.fetch(new Request(u,req))
     if(!res.headers.get("Content-Type")?.includes("text/html"))return secure(res)
     const html=new HTMLRewriter().on('body',{element(el){
-      el.append('<script src="/editor.js"></script>',{html:true})
+      el.append('<script src="/editor.js?v=20261222-password"></script>',{html:true})
     }})
     if(p==='/admin')html.on('head',{element(el){el.append('<meta name="robots" content="noindex,nofollow">',{html:true})}})
     if(page){
