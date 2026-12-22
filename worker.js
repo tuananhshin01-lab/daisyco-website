@@ -293,7 +293,7 @@ export default {
     const res=await env.ASSETS.fetch(new Request(u,req))
     if(!res.headers.get("Content-Type")?.includes("text/html"))return secure(res)
     const html=new HTMLRewriter().on('body',{element(el){
-      el.append('<script src="/editor.js?v=20261222-password"></script>',{html:true})
+      el.append('<script src="/editor.js?v=20261222-password-toggle"></script>',{html:true})
     }})
     if(p==='/admin')html.on('head',{element(el){el.append('<meta name="robots" content="noindex,nofollow">',{html:true})}})
     if(page){
