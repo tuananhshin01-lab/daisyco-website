@@ -522,3 +522,23 @@ main:has(> #trang-chu) #ben-trong-nha-may .plantPair img{height:100%;width:100%;
 @media(max-width:800px){.productDirectory>div{grid-template-columns:repeat(2,minmax(0,1fr))}.productDetailBody{grid-template-columns:1fr}.pageIntro{padding:24px 5% 18px}.productDetails{padding-inline:4%}.productDetail{padding:14px}.hero h1{font-size:clamp(29px,6.5vw,46px)}}
 @media(max-width:520px){.hero .hero-actions{gap:8px}.hero .hero-actions a{font-size:13px;padding:10px 12px}.homeMore .btn{width:100%;justify-content:center}.productDirectory>div{gap:8px}.productDirectory a{padding:8px}.productDirectory span{font-size:14px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero .frame{transition:none}}
+
+
+/* Legal certification section */
+.legal{display:grid;grid-template-columns:1fr 1fr;gap:8%;align-items:center;background:#e8f1eb;color:#173f32}
+.legal .eyebrow{color:#738777}
+.legal h2{font-size:clamp(38px,4.3vw,58px);margin:0 0 22px}
+.legal-intro>p:not(.eyebrow){max-width:600px;color:#586b60;font-size:14px;line-height:1.95}
+.legal-stamp{display:inline-flex;flex-direction:column;gap:3px;margin-top:22px;padding:17px 24px;border:1px solid #b9a77f;background:#f7f6ef}
+.legal-stamp span,.legal-stamp small{font-size:9px;letter-spacing:1.5px;color:#758477}
+.legal-stamp strong{font:600 23px/1.3 "Playfair Display","Times New Roman",serif;color:#244c3c}
+.legal-detail{padding:34px 38px;background:#173f32;color:#fff}
+.legal-authority{display:flex;gap:16px;align-items:center}
+.legal-check{width:42px;height:42px;flex:none;display:grid;place-items:center;border:1px solid #c6b48d;border-radius:50%;color:#e1d2ad;font-size:22px}
+.legal-authority small{display:block;color:#c6d2c8;font-size:9px;letter-spacing:1.5px;margin-bottom:5px}
+.legal-authority strong{font:500 20px/1.4 "Playfair Display","Times New Roman",serif}
+.legal-divider{height:1px;background:#ffffff30;margin:26px 0}
+.legal-detail h3{font:500 23px/1.3 "Playfair Display","Times New Roman",serif;color:#e0d1ad;margin:0 0 16px}
+.legal-detail ul{padding:0 0 0 19px;margin:0;color:#edf2ed;font-size:13px;line-height:2.1}
+.legal-note{margin:22px 0 0;padding-top:16px;border-top:1px solid #ffffff30;color:#c7d4ca;font-size:11px;line-height:1.8}
+@media(max-width:760px){.legal{grid-template-columns:1fr;gap:30px;padding:68px 6%}.legal-detail{padding:27px 24px}.legal h2{font-size:clamp(34px,9vw,46px)}}
