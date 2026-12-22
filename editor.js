@@ -9,6 +9,7 @@
       headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'}
     })
     if(!r.ok)throw Error(({401:'Mật khẩu không đúng.',503:'Chưa cấu hình ADMIN_PASSWORD trên Cloudflare.',
+      429:'Quá nhiều lần thử. Vui lòng đợi 15 phút.',
       409:'Bản nháp đã thay đổi ở cửa sổ khác. Sao chép nội dung trước khi tải lại.',
       413:'Tổng dữ liệu vượt 6 MB. Hãy dùng ảnh nhỏ hơn.',400:'Kiểm tra độ dài nội dung.'})[r.status]||'Không kết nối được máy chủ.')
     return r.json()
@@ -40,10 +41,10 @@
     box.innerHTML='<form><strong></strong><section></section><output role="alert"></output><div><button type="button">Hủy</button> <button class="primary"></button></div></form>'
     box.querySelector('strong').textContent=title
     box.querySelector('.primary').textContent=ok
-    const inputs=fields.map(([label,value,max,type])=>{
+    const inputs=fields.map(([label,value,max,type,autocomplete])=>{
       const wrap=document.createElement('label'),f=document.createElement(type==='area'?'textarea':'input')
       if(type!=='area')f.type=type||'text'
-      f.value=value;f.maxLength=max;f.required=true
+      f.value=value;f.maxLength=max;f.required=true;if(autocomplete)f.autocomplete=autocomplete
       wrap.append(label,f);box.querySelector('section').append(wrap);return f
     })
     box.querySelector('button').onclick=()=>login?location.replace('/'):box.close()
@@ -60,9 +61,8 @@
     document.body.append(box);box.showModal()
   }
   if(admin){
-    await new Promise(resolve=>dialog('DAISYCO · Quản trị',[['Mật khẩu','',512,'password']],'Đăng nhập',async password=>{
-      const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(password))
-      token=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('')
+    await new Promise(resolve=>dialog('DAISYCO · Quản trị',[['Mật khẩu','',512,'password','current-password']],'Đăng nhập',async password=>{
+      token=(await api('admin/login',{password})).token
       data=await api('draft');resolve()
     },true))
   }else{
@@ -70,7 +70,7 @@
   }
   const bar=document.createElement('div')
   bar.className='cmsBar'
-  bar.innerHTML='<output role="status">Bấm vào chữ để sửa hoặc chọn Thay ảnh.</output><button>+ Sản phẩm</button><button>Lưu nháp</button><button class="primary">Xuất bản</button><button>Đăng xuất</button>'
+  bar.innerHTML='<output role="status">Bấm vào chữ để sửa hoặc chọn Thay ảnh.</output><button>+ Sản phẩm</button><button>Lưu nháp</button><button class="primary">Xuất bản</button><button class="passwordButton">Đổi mật khẩu</button><button>Đăng xuất</button>'
   const status=bar.querySelector('output')
   function change(){dirty=true;status.textContent='Có thay đổi chưa lưu'}
   function editable(el,update){
@@ -253,7 +253,7 @@
   if(!admin)return
   document.body.append(bar);document.body.style.paddingBottom='155px'
   window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=''}}
-  const [add,save,publish,exit]=bar.querySelectorAll('button')
+  const [add,save,publish,passwordButton,exit]=bar.querySelectorAll('button')
   const mode=document.createElement('button')
   mode.type='button'
   mode.className='cmsMode'
@@ -530,9 +530,25 @@
     finally{document.body.inert=false}
   }
   save.onclick=()=>send('draft');publish.onclick=()=>send('publish')
-  exit.onclick=()=>{
+  passwordButton.onclick=()=>{
+    dialog('Đổi mật khẩu quản trị',[
+      ['Mật khẩu hiện tại','',512,'password','current-password'],
+      ['Mật khẩu mới (tối thiểu 16 ký tự)','',512,'password','new-password'],
+      ['Nhập lại mật khẩu mới','',512,'password','new-password']
+    ],'Lưu mật khẩu',async(oldPassword,newPassword,confirmPassword)=>{
+      if(newPassword.length<16)throw Error('Mật khẩu mới phải có ít nhất 16 ký tự.')
+      if(newPassword!==confirmPassword)throw Error('Hai mật khẩu mới không trùng khớp.')
+      if(newPassword===oldPassword)throw Error('Mật khẩu mới phải khác mật khẩu hiện tại.')
+      const result=await api('admin/password',{oldPassword,newPassword,confirmPassword})
+      token=result.token
+      status.textContent='Đã đổi mật khẩu. Các phiên đăng nhập khác đã bị đăng xuất.'
+    })
+  }
+  exit.onclick=async()=>{
     if(dirty&&!confirm('Bỏ thay đổi chưa lưu?'))return
-    clearInterval(polling);dirty=false;token='';location.replace('/')
+    clearInterval(polling);dirty=false
+    try{await api('admin/logout',{})}catch{}
+    token='';location.replace('/')
   }
 })()
 
