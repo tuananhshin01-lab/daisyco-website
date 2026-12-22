@@ -20,11 +20,14 @@
 #trang-chu{margin:clamp(12px,2vw,32px) auto 0;width:min(92%,1580px);min-height:clamp(500px,45vw,760px);padding:6% 5% 9%;border-radius:clamp(20px,2.6vw,44px);background:#14362d;overflow:hidden;isolation:isolate;touch-action:pan-y pinch-zoom;user-select:none}
 .hero .frames,.hero .frame,.hero .hero-shade{position:absolute;inset:0}
 .hero .frame{opacity:0;visibility:hidden;transition:opacity .55s,visibility .55s}
+/* Keep adjacent slides ready without fetching every 4K image on entry. */
+@supports selector(:has(+ .current)){
+ .hero .frames:has(.current) .frame:not(.current,.current + .frame,:has(+ .current),.frame:last-child) img[loading="lazy"]{display:none}
+}
 .hero .frame.current{visibility:visible;opacity:1}
 .hero .frame img{width:100%;height:100%;object-fit:cover;object-position:center 52%;display:block}
 .hero .frame:nth-child(4) img,.hero .frame:nth-child(5) img{object-position:center 36%}
 .hero .hero-shade{pointer-events:none;background:linear-gradient(90deg,#0c2a23ce,#102f28a8 39%,#102f2852 53%,transparent 69%)}
-.hero .hero-shade::before{content:"";position:absolute;inset:0;backdrop-filter:blur(4px);mask-image:linear-gradient(90deg,#000 28%,transparent 58%)}
 .hero .hero-content{text-shadow:0 1px 5px #051a16a8;width:51%;max-width:680px}
 .hero .hero-content h1{font:400 clamp(30px,3.35vw,58px)/1.13 "Playfair Display","Times New Roman",serif;text-transform:uppercase;letter-spacing:-.015em;text-wrap:balance;color:#fffdf5;margin:0}
 .hero .hero-lead{font:400 clamp(14px,1.12vw,18px)/1.65 "DM Sans",Arial,sans-serif;margin:24px 0 0;max-width:94%;color:#fff}
@@ -55,7 +58,6 @@
  .hero-actions a{font-size:clamp(11px,3vw,14px);padding:0 9px;min-height:42px;text-align:center}
  .hero .frame img{height:65%;object-position:60% 50%}
  .hero .hero-shade{background:linear-gradient(0deg,#0e3028 35%,#0d3029c8 57%,transparent 83%)}
- .hero .hero-shade:before{mask-image:linear-gradient(0deg,black 40%,transparent 72%)}
  .galleryNav{bottom:20px;gap:6px}
  .galleryDots button{width:19px}
 }
