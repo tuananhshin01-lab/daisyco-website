@@ -18,7 +18,7 @@
   style.textContent=`
     .with-photo{background-position:center!important;background-size:cover!important}
     .with-photo.product-visual:before,.with-photo.product-visual:after,.with-photo.product-visual span{display:none}
-    .cmsDialog,.cmsBar,.cmsAction{font:14px/1.5 system-ui;color:#153c31;background:#fff}
+    .cmsDialog,.cmsBar,.cmsAction{font:14px/1.5 var(--dc-sans);color:#153c31;background:#fff}
     .cmsDialog{position:fixed;inset:0;margin:auto;width:min(420px,94vw);padding:26px;border:none;border-radius:18px;box-shadow:0 20px 80px #092d2833}
     .cmsDialog::backdrop{background:#102e29aa;backdrop-filter:blur(5px)}
     .cmsDialog{box-sizing:border-box;max-height:90dvh;overflow-y:auto}
@@ -37,7 +37,7 @@
     .cmsDialog input,.cmsDialog textarea{font:inherit;width:100%;padding:12px;border-radius:8px;border:1px solid #adc1b7}
     .cmsDialog textarea{min-height:120px}
     .cmsBar{position:fixed;bottom:0;left:0;right:0;z-index:200;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:6px;padding:10px;box-shadow:0 -4px 25px #102e2926}
-    .cmsBar button,.cmsDialog button,.cmsAction{font:600 13px system-ui;cursor:pointer;border:none;background:#e6efe9;color:#164333;border-radius:9px;padding:10px 12px}
+    .cmsBar button,.cmsDialog button,.cmsAction{font:600 13px var(--dc-sans);cursor:pointer;border:none;background:#e6efe9;color:#164333;border-radius:9px;padding:10px 12px}
     .cmsBar .primary,.cmsDialog .primary{background:#184b38;color:white}
     .cmsAction{position:absolute;z-index:10;right:10px;top:10px;box-shadow:0 2px 12px #0002}
     .cmsEdit:hover,.cmsEdit:focus{outline:2px dashed #bf9238;cursor:text}
@@ -216,11 +216,11 @@
   dock.setAttribute('aria-label','Liên hệ nhanh')
   style.textContent+=`
     #quickContact{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(var(--bar,0px) + 18px + env(safe-area-inset-bottom));z-index:40;display:flex;flex-direction:column;align-items:end;gap:9px;max-height:calc(100dvh - var(--bar,0px) - 36px)}
-    #quickContact a,#quickContact button{position:relative;display:grid;place-items:center;width:46px;height:46px;flex:none;background:var(--tone,#173f32);color:white;border:2px solid white;border-radius:50%;box-shadow:0 4px 14px #102e2933;cursor:pointer;text-decoration:none;font:600 14px Arial;padding:0;transition:transform .18s}
+    #quickContact a,#quickContact button{position:relative;display:grid;place-items:center;width:46px;height:46px;flex:none;background:var(--tone,#173f32);color:white;border:2px solid white;border-radius:50%;box-shadow:0 4px 14px #102e2933;cursor:pointer;text-decoration:none;font:600 14px var(--dc-sans);padding:0;transition:transform .18s}
     #quickContact svg{width:23px;height:23px}
     #quickContact :focus-visible{outline:3px solid #bb9044;outline-offset:2px}
     #quickContact a:is(:hover,:focus-visible){transform:translateX(-3px)}
-    #quickContact a:is(:hover,:focus-visible)::after{content:attr(aria-label);position:absolute;right:54px;background:#102e25;color:white;padding:8px 11px;border-radius:8px;white-space:nowrap;font:13px system-ui}
+    #quickContact a:is(:hover,:focus-visible)::after{content:attr(aria-label);position:absolute;right:54px;background:#102e25;color:white;padding:8px 11px;border-radius:8px;white-space:nowrap;font:13px var(--dc-sans)}
     #quickContact button{display:none}
     @media(max-width:700px),(max-height:540px){
       #quickContact button{display:grid}
@@ -382,10 +382,10 @@
     .orders form.row{margin:12px 0}
     .orders input{flex:1;min-width:110px;padding:9px}
     .orders article{background:white;margin:14px;border-radius:12px;padding:16px;overflow-wrap:anywhere;border:1px solid #dde6de}
-    .orders article h3{font:600 17px system-ui;margin:8px 0;color:#163e31}
+    .orders article h3{font:600 17px var(--dc-sans);margin:8px 0;color:#163e31}
     .orders select{font:inherit;color:#144736;background:#e3efe7;border:0;border-radius:8px;padding:8px}
     .orders article a{color:#175d49;text-decoration:underline;margin-right:14px}
-    .orders article p{white-space:pre-wrap;font:14px/1.55 system-ui;margin:8px 0}
+    .orders article p{white-space:pre-wrap;font:14px/1.55 var(--dc-sans);margin:8px 0}
     .orders button:disabled{opacity:.45}
     .orders .pages{padding:12px 16px}
   `
@@ -396,7 +396,7 @@
     .orders .tools,.orders .list,.orders .pages{max-width:980px;margin:auto}
     .orders .tools{padding-top:24px;z-index:1;box-shadow:0 6px 18px #153c3108}
     .orders .list{padding-bottom:10px}
-    .orders .row strong{font:700 21px system-ui}
+    .orders .row strong{font:700 21px var(--dc-sans)}
     .orders .tools [role=status]{color:#476558}
     .orders article{border-left:4px solid #bdccbd}
     .orders article:has(option:first-child:checked){border-left-color:#cb8629}
@@ -404,7 +404,7 @@
     .orderBell{position:relative;flex:none;margin-left:12px}
     .orderBell>button:first-child{border:1px solid #cadbcf;background:#eef4eb;color:#173f32;border-radius:50%;width:44px;height:44px;display:grid;place-items:center;cursor:pointer}
     .orderBell>button:first-child:hover{background:#dbeada}
-    .orderBell span{position:absolute;right:-5px;top:-5px;background:#bb3928;color:#fff;min-width:21px;padding:0 5px;border:2px solid white;border-radius:20px;font:700 12px/18px system-ui}
+    .orderBell span{position:absolute;right:-5px;top:-5px;background:#bb3928;color:#fff;min-width:21px;padding:0 5px;border:2px solid white;border-radius:20px;font:700 12px/18px var(--dc-sans)}
     .orderBell .newInquiry{position:absolute;right:0;top:calc(100% + 10px);white-space:nowrap;box-shadow:0 6px 20px #173f3222}
     @media(max-width:1250px){
       .adminHeader .menu-toggle{display:block;margin-left:auto}

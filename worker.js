@@ -286,14 +286,14 @@ export default {
     const product=Object.hasOwn(productPages,p)?productPages[p]:null
     const post=Object.hasOwn(blogPages,p)?blogPages[p]:null
     const page=product?[product[1],'chi-tiet-san-pham']:post?[post[1],'blog']:Object.hasOwn(pages,p)?pages[p]:null
-    if(!page && !/^\/slide-\d{3}\.webp$/.test(p)&&!['/','/admin','/admin/','/index.html','/script.js','/editor.js','/styles.css','/legal-2656.pdf','/legal-2656-page-1.jpg','/legal-2656-page-2.jpg'].includes(p))
+    if(!page && !/^\/slide-\d{3}\.webp$/.test(p)&&!/^\/daisyco-(?:serif|sans)-(?:regular|bold|italic|bold-italic)\.woff2$/.test(p)&&!['/','/admin','/admin/','/index.html','/script.js','/editor.js','/styles.css','/legal-2656.pdf','/legal-2656-page-1.jpg','/legal-2656-page-2.jpg'].includes(p))
       return new Response('Not found',{status:404})
     if(p==='/admin/') return Response.redirect(new URL('/admin',u).href,302)
     if(page||p.startsWith('/admin'))u.pathname='/'
     const res=await env.ASSETS.fetch(new Request(u,req))
     if(!res.headers.get("Content-Type")?.includes("text/html"))return secure(res)
     const html=new HTMLRewriter().on('body',{element(el){
-      el.append('<script src="/editor.js?v=20261222-password-toggle"></script>',{html:true})
+      el.append('<script src="/editor.js?v=vi-fonts-20261222"></script>',{html:true})
     }})
     if(p==='/admin')html.on('head',{element(el){el.append('<meta name="robots" content="noindex,nofollow">',{html:true})}})
     if(page){
