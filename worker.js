@@ -321,9 +321,7 @@ export default {
         html.on('#mau-thiet-ke',{element(el){el.append('<div class="productDirectory"><h2>Khám phá theo mẫu sản phẩm</h2><div>'+Object.entries(productPages).map(([url,item])=>'<a href="'+url+'"><img loading="lazy" src="/'+item[2]+'" alt=""><span>'+esc(item[1])+'</span><small>Chi tiết →</small></a>').join('')+'</div></div>',{html:true})}})
       }
       if(p==='/'){
-        html.on('#ben-trong-nha-may .machineGallery',{element(el){el.remove()}})
-        html.on('#ben-trong-nha-may > .inlineFilm',{element(el){el.remove()}})
-        html.on('#ben-trong-nha-may',{element(el){el.append('<div class="homeMore"><a class="btn btn-dark" href="/may-moc">Xem toàn bộ máy móc và video</a><a class="btn btn-dark" href="/quy-trinh">Xem quy trình 12 bước</a><a class="btn btn-dark" href="/tham-quan">Xem album và video tham quan</a></div>',{html:true})}})
+        html.on('#ben-trong-nha-may',{element(el){el.append('<div class="homeMore"><a class="btn btn-dark" href="/may-moc">Xem trang máy móc</a><a class="btn btn-dark" href="/quy-trinh">Xem quy trình 12 bước</a><a class="btn btn-dark" href="/tham-quan">Xem album và video tham quan</a></div>',{html:true})}})
       }
       html.on('head',{element(el){el.append('<link rel="canonical" href="'+siteOrigin+p+'">',{html:true})}})
       html.on('title',{element(el){el.setInnerContent(title+' | DAISYCO')}})
