@@ -298,7 +298,7 @@ export default {
     if(p==='/admin')html.on('head',{element(el){el.append('<meta name="robots" content="noindex,nofollow">',{html:true})}})
     if(page){
       const [title,...ids]=page
-      const desc=product?product[3]:post?post[3]:(descriptions[p]||title+' tại DAISYCO – Nhà máy gia công mỹ phẩm tại Nội Hoàng, Bắc Ninh.')
+      const desc=product?product[3]:post?post[3]:(descriptions[p]||title+' tại DAISYCO – Nhà máy gia công mỹ phẩm tại lô số 5/2, Cụm công nghiệp Nội Hoàng, Bắc Ninh.')
       const thumb=product?product[2]:post?post[2]:'slide-541.webp'
       const entity=p==='/'?{'@context':'https://schema.org','@type':'Organization',name:'DAISYCO',url:siteOrigin,description:desc}:post?{'@context':'https://schema.org','@type':'BlogPosting',headline:title,description:desc,image:siteOrigin+'/'+thumb,mainEntityOfPage:siteOrigin+p,publisher:{'@type':'Organization',name:'DAISYCO'}}:{'@context':'https://schema.org','@type':'WebPage',name:title,description:desc,url:siteOrigin+p}
       const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;')
