@@ -21,7 +21,12 @@
     .cmsDialog,.cmsBar,.cmsAction{font:14px/1.5 system-ui;color:#153c31;background:#fff}
     .cmsDialog{position:fixed;inset:0;margin:auto;width:min(420px,94vw);padding:26px;border:none;border-radius:18px;box-shadow:0 20px 80px #092d2833}
     .cmsDialog::backdrop{background:#102e29aa;backdrop-filter:blur(5px)}
+    .cmsDialog{box-sizing:border-box;max-height:90dvh;overflow-y:auto}
     .cmsDialog form{display:grid;gap:14px}
+    .cmsDialog form section{display:grid;gap:12px}
+    .cmsDialog form label{display:grid;gap:5px}
+    .cmsDialog input,.cmsDialog textarea{box-sizing:border-box}
+    .cmsDialog button:disabled{opacity:.6;cursor:wait}
     .cmsDialog strong{font-size:21px}
     .cmsDialog input,.cmsDialog textarea{font:inherit;width:100%;padding:12px;border-radius:8px;border:1px solid #adc1b7}
     .cmsDialog textarea{min-height:120px}
