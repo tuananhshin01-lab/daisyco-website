@@ -1,3 +1,28 @@
+// Scrollable reasons to choose Daisyco.
+;(()=>{
+ const rail=document.getElementById('whyRail')
+ if(!rail)return
+ const section=rail.closest('section')
+ const back=section.querySelector('[data-why-dir="-1"]'),next=section.querySelector('[data-why-dir="1"]')
+ if(!back||!next)return
+ const update=()=>{
+   back.disabled=rail.scrollLeft<=2
+   next.disabled=rail.scrollWidth-rail.clientWidth-rail.scrollLeft<=2
+ }
+ const move=direction=>{
+   if(rail.children.length<2)return
+   const gap=Number.parseFloat(getComputedStyle(rail).columnGap)||0
+   const step=rail.children[0].getBoundingClientRect().width+gap
+   rail.scrollBy({left:direction*step,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+ }
+ back.addEventListener('click',()=>move(-1))
+ next.addEventListener('click',()=>move(1))
+ rail.addEventListener('scroll',update,{passive:true})
+ if('ResizeObserver' in window)new ResizeObserver(update).observe(rail)
+ else window.addEventListener('resize',update)
+ update()
+})()
+
 const toggle = document.querySelector(".menu-toggle");
 const nav = document.querySelector(".nav");
 if (toggle && nav) {
