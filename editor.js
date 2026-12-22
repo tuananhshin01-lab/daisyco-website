@@ -146,7 +146,7 @@
   }
   document.querySelectorAll('.image-panel,.equipment-photo,.product-visual,.knowledge-art').forEach((el,i)=>picture(el,el.dataset.cover||'p'+(i+1)))
   document.querySelectorAll('.plantPhoto,.stepPic').forEach(el=>picture(el,el.dataset.photo))
-  document.querySelectorAll('.hero .frame').forEach((el,i)=>picture(el,'banner'+i))
+  document.querySelectorAll('.hero .frame').forEach((el,i)=>picture(el,el.dataset.banner||'banner'+i))
   const grid=document.querySelector('.product-grid')
   function product(item,i){
     const card=document.createElement('article')
