@@ -165,6 +165,9 @@ export default {
       target.search=u.search
       return Response.redirect(target.href,308)
     }
+    if(p==='/robots.txt')return new Response('User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nSitemap: '+siteOrigin+'/sitemap.xml\n',{headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'public, max-age=3600'}})
+    if(p==='/sitemap.xml')return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+Object.keys(pages).concat(Object.keys(productPages),Object.keys(blogPages)).map(path=>'<url><loc>'+siteOrigin+path+'</loc></url>').join('')+'</urlset>',{headers:{'Content-Type':'application/xml; charset=utf-8','Cache-Control':'public, max-age=3600'}})
+    if(p.endsWith('/') && p!=='/' && p!=='/admin/' && (Object.hasOwn(pages,p.slice(0,-1))||Object.hasOwn(productPages,p.slice(0,-1))||Object.hasOwn(blogPages,p.slice(0,-1)))){const target=new URL(u);target.pathname=p.slice(0,-1);return Response.redirect(target.href,308)}
     if(p.startsWith('/api/')){
       const route=req.method+' '+p
       const submit=route==='POST /api/inquiries'
@@ -192,7 +195,9 @@ export default {
       return env.CONTENT.getByName(p.startsWith('/api/inquiries')?'private-inquiries':'daisyco').fetch(req)
     }
     if(p.startsWith('/video/'))return playFilm(req,env,p)
-    const page=Object.hasOwn(pages,p)?pages[p]:null
+    const product=Object.hasOwn(productPages,p)?productPages[p]:null
+    const post=Object.hasOwn(blogPages,p)?blogPages[p]:null
+    const page=product?[product[1],'chi-tiet-san-pham']:post?[post[1],'blog']:Object.hasOwn(pages,p)?pages[p]:null
     if(!page && !/^\/slide-\d{3}\.webp$/.test(p)&&!['/','/admin','/admin/','/index.html','/script.js','/editor.js','/styles.css'].includes(p))
       return new Response('Not found',{status:404})
     if(p==='/admin/') return Response.redirect(new URL('/admin',u).href,302)
@@ -202,11 +207,39 @@ export default {
     const html=new HTMLRewriter().on('body',{element(el){
       el.append('<script src="/editor.js"></script>',{html:true})
     }})
+    if(p==='/admin')html.on('head',{element(el){el.append('<meta name="robots" content="noindex,nofollow">',{html:true})}})
     if(page){
       const [title,...ids]=page
+      const desc=product?product[3]:post?post[3]:(descriptions[p]||title+' tại DAISYCO – Nhà máy gia công mỹ phẩm tại Nội Hoàng, Bắc Ninh.')
+      const thumb=product?product[2]:post?post[2]:'slide-541.webp'
+      const entity=p==='/'?{'@context':'https://schema.org','@type':'Organization',name:'DAISYCO',url:siteOrigin,description:desc}:post?{'@context':'https://schema.org','@type':'BlogPosting',headline:title,description:desc,image:siteOrigin+'/'+thumb,mainEntityOfPage:siteOrigin+p,publisher:{'@type':'Organization',name:'DAISYCO'}}:{'@context':'https://schema.org','@type':'WebPage',name:title,description:desc,url:siteOrigin+p}
+      const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+      html.on('head',{element(el){el.append('<meta property="og:type" content="'+(post?'article':'website')+'"><meta property="og:title" content="'+esc(title+' | DAISYCO')+'"><meta property="og:description" content="'+esc(desc)+'"><meta property="og:url" content="'+siteOrigin+p+'"><meta property="og:image" content="'+siteOrigin+'/'+thumb+'"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">'+JSON.stringify(entity).replaceAll('<','\\u003c')+'</script>',{html:true})}})
+      html.on('img[src^="slide-"]',{element(el){el.setAttribute('src','/'+el.getAttribute('src'))}})
+      html.on('main > section:not(#trang-chu) img',{element(el){if(!el.hasAttribute('loading'))el.setAttribute('loading','lazy');el.setAttribute('decoding','async')}})
+      if(p!=='/')html.on('main',{element(el){el.prepend('<div class="pageIntro"><nav aria-label="Đường dẫn"><a href="/">Trang chủ</a> / '+(product?'<a href="/san-pham">Sản phẩm</a> / ':post?'<a href="/blog">Blog</a> / ':'')+esc(title)+'</nav><h1>'+esc(title)+'</h1></div>',{html:true})}})
+      if(product){
+        html.on('#chi-tiet-san-pham > .kalHead',{element(el){el.remove()}})
+        html.on('.productDetail',{element(el){if(el.getAttribute('data-product')!==product[0])el.remove();else el.setAttribute('open','')}})
+        html.on('.productDetail > summary',{element(el){el.setAttribute('hidden','')}})
+      }
+      if(post){
+        html.on('#blog > .blog-inner',{element(el){el.remove()}})
+        html.on('#blog .dcPost',{element(el){if(el.getAttribute('id')!==post[0])el.remove();else el.setAttribute('open','')}})
+      }else if(p==='/blog'){
+        html.on('#blog .dcPost',{element(el){const id=el.getAttribute('id');if(Object.hasOwn(blogPages,'/blog/'+id))el.after('<a class="articleLink" href="/blog/'+id+'">Đọc bài viết riêng →</a>',{html:true})}})
+      }
+      if(p==='/san-pham'){
+        html.on('#mau-thiet-ke',{element(el){el.append('<div class="productDirectory"><h2>Khám phá theo mẫu sản phẩm</h2><div>'+Object.entries(productPages).map(([url,item])=>'<a href="'+url+'"><img loading="lazy" src="/'+item[2]+'" alt=""><span>'+esc(item[1])+'</span><small>Chi tiết →</small></a>').join('')+'</div></div>',{html:true})}})
+      }
+      if(p==='/'){
+        html.on('#ben-trong-nha-may .machineGallery',{element(el){el.remove()}})
+        html.on('#ben-trong-nha-may > .inlineFilm',{element(el){el.remove()}})
+        html.on('#ben-trong-nha-may',{element(el){el.append('<div class="homeMore"><a class="btn btn-dark" href="/may-moc">Xem toàn bộ máy móc và video</a><a class="btn btn-dark" href="/quy-trinh">Xem quy trình 12 bước</a><a class="btn btn-dark" href="/tham-quan">Xem album và video tham quan</a></div>',{html:true})}})
+      }
       html.on('head',{element(el){el.append('<link rel="canonical" href="'+siteOrigin+p+'">',{html:true})}})
       html.on('title',{element(el){el.setInnerContent(title+' | DAISYCO')}})
-      html.on('meta[name="description"]',{element(el){if(p!=='/')el.setAttribute('content',title+' tại DAISYCO – Nhà máy gia công mỹ phẩm tại Nội Hoàng, Bắc Ninh.')}})
+      html.on('meta[name="description"]',{element(el){el.setAttribute('content',desc)}})
       html.on('main > section, main > aside',{element(el){
         const id=el.getAttribute('id')
         number=ids.filter(x=>x!=='trang-chu').indexOf(id)+1
@@ -232,7 +265,7 @@ export default {
           el.append('<a class="under-link" href="/gia-cong">Tìm hiểu gia công OEM/ODM →</a>',{html:true})
         }})
         html.on('#san-pham',{element(el){
-          el.append('<a class="under-link" href="#mau-thiet-ke">Xem thêm bộ mẫu thiết kế →</a>',{html:true})
+          el.append('<a class="under-link" href="/san-pham">Xem toàn bộ danh mục và chi tiết sản phẩm →</a>',{html:true})
         }})
       }
     }
@@ -284,10 +317,13 @@ async function playFilm(req,env,path){
 }
 
 const pages={
-  '/':['Nhà máy gia công mỹ phẩm tại Bắc Ninh','trang-chu','nha-may','vi-sao-chon-daisyco','dich-vu-gia-cong','san-pham','mau-thiet-ke','ben-trong-nha-may','cong-nghe','tham-quan','cam-ket','lien-he'],
+  '/':['Nhà máy gia công mỹ phẩm tại Bắc Ninh','trang-chu','nha-may','vi-sao-chon-daisyco','dich-vu-gia-cong','san-pham','mau-thiet-ke','ben-trong-nha-may','cam-ket','lien-he'],
   '/gioi-thieu':['Về DAISYCO và đội ngũ nghiên cứu','ve-chung-toi','chuyen-gia'],
   '/gia-cong':['Dịch vụ gia công mỹ phẩm OEM/ODM','oem-odm','dich-vu-gia-cong'],
   '/san-pham':['Sản phẩm và mẫu thiết kế','san-pham','mau-thiet-ke'],
+  '/may-moc':['Máy móc và công nghệ sản xuất mỹ phẩm','ben-trong-nha-may'],
+  '/quy-trinh':['Quy trình gia công mỹ phẩm 12 bước','cong-nghe'],
+  '/tham-quan':['Tham quan nhà máy DAISYCO','tham-quan'],
   '/phan-phoi':['Hợp tác phân phối','nha-phan-phoi','lien-he'],
   '/kien-thuc':['Kiến thức mỹ phẩm','kien-thuc'],
   '/blog':['Blog mỹ phẩm','blog'],
@@ -295,3 +331,135 @@ const pages={
   '/lien-he':['Liên hệ nhà máy','lien-he']
 }
 const routes=Object.fromEntries(Object.entries(pages).flatMap(([path,items])=>items.slice(1).map(id=>[id,path])))
+
+const productPages={
+  "/san-pham/serum-kalise": [
+    "serum-kalise",
+    "Serum Kalise",
+    "slide-623.webp",
+    "Mẫu serum Kalise 100 g, định hướng phát triển dòng tinh chất chăm sóc da với nhận diện đồng bộ."
+  ],
+  "/san-pham/kem-duong-kalise": [
+    "kem-duong-kalise",
+    "Kem dưỡng Kalise",
+    "slide-621.webp",
+    "Mẫu kem dưỡng thuộc bộ nhận diện Kalise, định hướng chăm sóc da hằng ngày."
+  ],
+  "/san-pham/nuoc-tay-trang-kalise": [
+    "nuoc-tay-trang-kalise",
+    "Nước tẩy trang Kalise",
+    "slide-620.webp",
+    "Mẫu nước tẩy trang với thiết kế bao bì đồng bộ, hướng tới dòng làm sạch của thương hiệu."
+  ],
+  "/san-pham/toner-duong-da": [
+    "toner-duong-da",
+    "Toner dưỡng da",
+    "slide-702.webp",
+    "Mẫu toner định hướng cân bằng và cấp ẩm nhẹ sau bước làm sạch."
+  ],
+  "/san-pham/kem-duong-nhan-sam": [
+    "kem-duong-nhan-sam",
+    "Kem dưỡng nhân sâm",
+    "slide-707.webp",
+    "Ý tưởng kem dưỡng lấy cảm hứng từ nhân sâm; công thức và thành phần được thống nhất khi phát triển mẫu."
+  ],
+  "/san-pham/sua-rua-mat": [
+    "sua-rua-mat",
+    "Sữa rửa mặt",
+    "slide-710.webp",
+    "Mẫu sản phẩm làm sạch da với định hướng kết cấu và cảm giác sử dụng theo nhu cầu."
+  ],
+  "/san-pham/serum-vitamin-b5": [
+    "serum-vitamin-b5",
+    "Serum Vitamin B5",
+    "slide-715.webp",
+    "Định hướng cấp ẩm, làm dịu và chăm sóc hàng rào bảo vệ da. Công thức, nồng độ và trải nghiệm sử dụng cần được chốt qua mẫu thử."
+  ],
+  "/san-pham/serum-vitamin-c": [
+    "serum-vitamin-c",
+    "Serum Vitamin C",
+    "slide-716.webp",
+    "Định hướng chăm sóc da xỉn màu và hỗ trợ làm sáng, đều màu da. Dạng vitamin C và nồng độ được xác định khi phát triển công thức."
+  ],
+  "/san-pham/kem-chong-nang": [
+    "kem-chong-nang",
+    "Kem chống nắng",
+    "slide-723.webp",
+    "Mẫu định hướng dòng chống nắng. Chỉ số bảo vệ và nội dung công dụng cần được xác định từ kết quả đánh giá thành phẩm."
+  ],
+  "/san-pham/xit-chong-nang": [
+    "xit-chong-nang",
+    "Xịt chống nắng",
+    "slide-726.webp",
+    "Mẫu định hướng sản phẩm chống nắng dạng xịt; cần phát triển công thức phù hợp bao bì và đánh giá thành phẩm."
+  ],
+  "/san-pham/chai-voi-nhan": [
+    "chai-voi-nhan",
+    "Chai vòi nhấn",
+    "slide-731.webp",
+    "Ý tưởng bao bì chai vòi nhấn dành cho dòng chăm sóc cá nhân; có thể điều chỉnh nhãn và quy cách."
+  ],
+  "/san-pham/bo-chai-voi-xit": [
+    "bo-chai-voi-xit",
+    "Bộ chai vòi xịt",
+    "slide-732.webp",
+    "Mẫu nhận diện đồng bộ cho hai kích thước chai với thiết kế lấy cảm hứng từ thực vật."
+  ],
+  "/san-pham/kem-duong-mya": [
+    "kem-duong-mya",
+    "Kem dưỡng da Mya",
+    "slide-737.webp",
+    "Mya Nourishing Cream định hướng dưỡng ẩm và làm mềm da, dùng ở bước dưỡng."
+  ],
+  "/san-pham/toner-mya": [
+    "toner-mya",
+    "Toner Mya",
+    "slide-738.webp",
+    "Mya Skin Toner định hướng cấp ẩm nhẹ sau bước làm sạch."
+  ],
+  "/san-pham/sua-duong-mya": [
+    "sua-duong-mya",
+    "Sữa dưỡng da Mya",
+    "slide-739.webp",
+    "Mya Emulsion định hướng dưỡng ẩm với kết cấu nhẹ hơn kem dưỡng."
+  ]
+}
+const blogPages={
+  "/blog/do-am-va-hang-rao-da": [
+    "do-am-va-hang-rao-da",
+    "Da ẩm hơn có đồng nghĩa với hàng rào da khỏe hơn?",
+    "slide-637.webp",
+    "Phân biệt phép đo độ ẩm và tốc độ mất nước qua da."
+  ],
+  "/blog/chon-bao-bi-serum-kem": [
+    "chon-bao-bi-serum-kem",
+    "Chọn bao bì cho serum và kem dưỡng",
+    "slide-638.webp",
+    "Những điều cần kiểm tra khi lựa chọn vòi, chai và hũ."
+  ],
+  "/blog/danh-gia-do-on-dinh": [
+    "danh-gia-do-on-dinh",
+    "Từ mẫu kem được yêu thích đến quyết định sản xuất",
+    "slide-636.webp",
+    "Cách theo dõi độ ổn định và các tiêu chí duyệt mẫu."
+  ],
+  "/blog/chon-oem-hay-odm": [
+    "chon-oem-hay-odm",
+    "Chọn OEM hay ODM khi bắt đầu thương hiệu mỹ phẩm?",
+    "slide-636.webp",
+    "So sánh cách bắt đầu khi đã có công thức và khi mới có ý tưởng."
+  ],
+  "/blog/chi-phi-gia-cong-my-pham": [
+    "chi-phi-gia-cong-my-pham",
+    "Chi phí gia công mỹ phẩm gồm những khoản nào?",
+    "slide-638.webp",
+    "Lập ngân sách từ mẫu thử đến thành phẩm, tránh bỏ sót chi phí ngoài đơn giá."
+  ],
+  "/blog/checklist-duyet-mau-my-pham": [
+    "checklist-duyet-mau-my-pham",
+    "Checklist duyệt mẫu mỹ phẩm trước khi sản xuất",
+    "slide-637.webp",
+    "Những câu hỏi giúp thương hiệu duyệt mẫu nhất quán và tránh thay đổi sát ngày ra mắt."
+  ]
+}
+const descriptions={"/":"DAISYCO – Nhà máy gia công mỹ phẩm OEM/ODM tại Bắc Ninh, phát triển công thức, thiết kế bao bì, sản xuất mẫu và hoàn thiện sản phẩm cho thương hiệu riêng.","/gia-cong":"Dịch vụ gia công mỹ phẩm OEM/ODM: nghiên cứu công thức, tư vấn thành phần, làm mẫu, thiết kế bao bì và hoàn thiện sản phẩm.","/san-pham":"Khám phá mẫu serum Vitamin B5, Vitamin C, Kalise, Mya, kem dưỡng, toner, sữa rửa mặt và bao bì mỹ phẩm tại DAISYCO.","/blog":"Blog DAISYCO: kiến thức phát triển thương hiệu mỹ phẩm, OEM/ODM, chi phí gia công, duyệt mẫu, bao bì và đánh giá thành phẩm.","/kien-thuc":"Kiến thức về thành phần, chăm sóc da và đánh giá mỹ phẩm dành cho thương hiệu đang phát triển sản phẩm."}
