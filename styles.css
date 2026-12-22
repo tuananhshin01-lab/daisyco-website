@@ -1,12 +1,8 @@
-@font-face{font-family:"Daisyco Serif";src:url("/daisyco-serif-regular.woff2") format("woff2");font-weight:100 500;font-style:normal;font-display:swap}
-@font-face{font-family:"Daisyco Serif";src:url("/daisyco-serif-bold.woff2") format("woff2");font-weight:600 900;font-style:normal;font-display:swap}
-@font-face{font-family:"Daisyco Serif";src:url("/daisyco-serif-italic.woff2") format("woff2");font-weight:100 500;font-style:italic;font-display:swap}
-@font-face{font-family:"Daisyco Serif";src:url("/daisyco-serif-bold-italic.woff2") format("woff2");font-weight:600 900;font-style:italic;font-display:swap}
 @font-face{font-family:"Daisyco Sans";src:url("/daisyco-sans-regular.woff2") format("woff2");font-weight:100 500;font-style:normal;font-display:swap}
 @font-face{font-family:"Daisyco Sans";src:url("/daisyco-sans-bold.woff2") format("woff2");font-weight:600 900;font-style:normal;font-display:swap}
 @font-face{font-family:"Daisyco Sans";src:url("/daisyco-sans-italic.woff2") format("woff2");font-weight:100 500;font-style:italic;font-display:swap}
 @font-face{font-family:"Daisyco Sans";src:url("/daisyco-sans-bold-italic.woff2") format("woff2");font-weight:600 900;font-style:italic;font-display:swap}
-:root{--dc-sans:"Daisyco Sans","Noto Sans","Segoe UI",Arial,sans-serif;--dc-serif:"Daisyco Serif","Noto Serif","Times New Roman",serif}
+:root{--dc-sans:"Daisyco Sans","Noto Sans","Segoe UI",Arial,sans-serif;--dc-serif:var(--dc-sans)}
 :where(h1,h2,h3,h4,h5,h6){font-family:var(--dc-serif);font-kerning:normal}
 :where(button,input,textarea,select){font-family:var(--dc-sans)}
  :root{--green:#173f32;--green2:#285c49;--sage:#dfe8dc;--cream:#e3f1eb;--paper:#f4faf7;--ink:#1d2b25;--muted:#6e7972;--gold:#b59a68;--line:#d9ded6}
@@ -569,3 +565,12 @@ main:has(> #trang-chu) #ben-trong-nha-may .plantPair img{height:100%;width:100%;
 /* Prevent overly tight spacing around Vietnamese accents. */
 main :is(h1,h2,h3,h4),#quickRequest h3,.pageIntro h1{letter-spacing:normal}
 #quickRequest h3{font-family:var(--dc-serif);font-weight:700;line-height:1.35;word-break:normal;overflow-wrap:normal}
+
+/* Unified Vietnamese typography, including headings and dialogs. */
+:root{--dc-serif:var(--dc-sans)}
+html{font-family:var(--dc-sans);font-kerning:normal}
+body,button,input,select,textarea{font-family:var(--dc-sans)}
+main :is(h1,h2,h3,h4,h5,h6),.pageIntro h1,dialog :is(h1,h2,h3,h4,h5,h6),#quickRequest h3{font-family:var(--dc-sans);font-weight:700;line-height:1.32;letter-spacing:normal;font-style:normal;word-break:normal;overflow-wrap:break-word}
+#trang-chu .hero-content h1{font-family:var(--dc-sans);font-weight:700;line-height:1.25;letter-spacing:normal}
+main :is(h1,h2,h3,h4,h5,h6) em,.pageIntro h1 em,dialog :is(h1,h2,h3,h4,h5,h6) em{font-family:inherit;font-style:normal;font-weight:inherit;letter-spacing:inherit}
+#quickRequest h3{line-height:1.4}
