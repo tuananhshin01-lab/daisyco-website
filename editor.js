@@ -25,6 +25,12 @@
     .cmsDialog form{display:grid;gap:14px}
     .cmsDialog form section{display:grid;gap:12px}
     .cmsDialog form label{display:grid;gap:5px}
+    .cmsDialog .passwordField{display:grid;gap:5px;min-width:0}
+    .cmsDialog .passwordInput{position:relative;display:flex;align-items:center;min-width:0}
+    .cmsDialog .passwordInput input{padding-right:74px;min-width:0}
+    .cmsDialog .passwordToggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);min-width:58px;padding:7px 9px}
+    .cmsDialog .passwordNote{color:#54685e;font-size:12px;line-height:1.4}
+    .cmsDialog .passwordToggle:focus-visible{outline:2px solid #bf9238;outline-offset:2px}
     .cmsDialog input,.cmsDialog textarea{box-sizing:border-box}
     .cmsDialog button:disabled{opacity:.6;cursor:wait}
     .cmsDialog strong{font-size:21px}
@@ -43,16 +49,33 @@
   function dialog(title,fields,ok,apply,login=false){
     const box=document.createElement('dialog')
     box.className='cmsDialog'
-    box.innerHTML='<form><strong></strong><section></section><output role="alert"></output><div><button type="button">Hủy</button> <button class="primary"></button></div></form>'
+    box.innerHTML='<form><strong></strong><section></section><output role="alert"></output><div><button type="button" data-cancel>Hủy</button> <button class="primary"></button></div></form>'
     box.querySelector('strong').textContent=title
     box.querySelector('.primary').textContent=ok
     const inputs=fields.map(([label,value,max,type,autocomplete])=>{
-      const wrap=document.createElement('label'),f=document.createElement(type==='area'?'textarea':'input')
+      const wrap=document.createElement(type==='password'?'div':'label'),f=document.createElement(type==='area'?'textarea':'input')
       if(type!=='area')f.type=type||'text'
       f.value=value;f.maxLength=max;f.required=true;if(autocomplete)f.autocomplete=autocomplete
-      wrap.append(label,f);box.querySelector('section').append(wrap);return f
+      if(type==='password'){
+        wrap.className='passwordField'
+        const id='cms-password-'+crypto.randomUUID(), title=document.createElement('label')
+        f.id=id;f.spellcheck=false;f.autocapitalize='off';title.htmlFor=id;title.textContent=label
+        const row=document.createElement('div'),toggle=document.createElement('button'),note=document.createElement('small')
+        row.className='passwordInput';toggle.className='passwordToggle';toggle.type='button';toggle.textContent='Hiện'
+        toggle.setAttribute('aria-controls',id);toggle.setAttribute('aria-pressed','false');toggle.setAttribute('aria-label','Hiện '+label.toLowerCase())
+        note.className='passwordNote';note.id=id+'-note';note.textContent='Mật khẩu tối thiểu 16 ký tự.'
+        f.setAttribute('aria-describedby',note.id)
+        toggle.onclick=()=>{
+          const visible=f.type==='password'
+          f.type=visible?'text':'password';toggle.textContent=visible?'Ẩn':'Hiện'
+          toggle.setAttribute('aria-pressed',String(visible))
+          toggle.setAttribute('aria-label',(visible?'Ẩn ':'Hiện ')+label.toLowerCase())
+        }
+        row.append(f,toggle);wrap.append(title,row,note)
+      }else wrap.append(label,f)
+      box.querySelector('section').append(wrap);return f
     })
-    box.querySelector('button').onclick=()=>login?location.replace('/'):box.close()
+    box.querySelector('[data-cancel]').onclick=()=>login?location.replace('/'):box.close()
     box.oncancel=e=>{if(login)e.preventDefault()}
     box.onclose=()=>box.remove()
     box.querySelector('form').onsubmit=async e=>{
@@ -538,7 +561,7 @@
   passwordButton.onclick=()=>{
     dialog('Đổi mật khẩu quản trị',[
       ['Mật khẩu hiện tại','',512,'password','current-password'],
-      ['Mật khẩu mới (tối thiểu 16 ký tự)','',512,'password','new-password'],
+      ['Mật khẩu mới','',512,'password','new-password'],
       ['Nhập lại mật khẩu mới','',512,'password','new-password']
     ],'Lưu mật khẩu',async(oldPassword,newPassword,confirmPassword)=>{
       if(newPassword.length<16)throw Error('Mật khẩu mới phải có ít nhất 16 ký tự.')
