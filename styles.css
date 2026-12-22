@@ -478,3 +478,45 @@ main:has(> #trang-chu) .dcControls button:hover{background:#f6d694}
 
 /* Factory capacity highlights */
 .factoryFacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0 26px}.factoryFacts>div{padding:14px 12px;border:1px solid #ffffff35;background:#ffffff0a;min-width:0}.factoryFacts strong{display:block;color:#f1d9a4;font-family:"Playfair Display","Times New Roman",serif;font-size:clamp(20px,2vw,28px);line-height:1.2;white-space:nowrap}.factoryFacts span{display:block;margin-top:8px;color:#d3ded4;font-size:11px;line-height:1.5}@media(max-width:520px){.factoryFacts{gap:7px}.factoryFacts>div{padding:11px 7px}.factoryFacts strong{font-size:18px}.factoryFacts span{font-size:10px}}
+
+/* Public landing and dedicated content pages */
+.hero h1{font-size:clamp(32px,4.1vw,61px);max-width:700px;text-wrap:balance}
+.hero .hero-lead{max-width:590px}
+.hero .hero-actions{flex-wrap:wrap;gap:12px}
+.hero .hero-actions a{min-height:46px;text-align:center}
+.pageIntro{padding:32px 7% 20px;background:#e0efe7;color:#173f32;border-bottom:1px solid #bdd6c9}
+.pageIntro nav{font-size:14px;overflow-wrap:anywhere}
+.pageIntro nav a{color:#32614e}
+.pageIntro h1{font:600 clamp(30px,4.3vw,56px)/1.15 "Playfair Display",Georgia,serif;margin:16px 0 8px}
+.homeMore{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.homeMore .btn{border-radius:10px;padding:15px 20px;font-size:14px}
+main:has(> #trang-chu) #ben-trong-nha-may .plantPair .plantPhoto{height:clamp(160px,24vw,335px);aspect-ratio:auto}
+main:has(> #trang-chu) #ben-trong-nha-may .plantPair img{height:100%;width:100%;object-fit:cover}
+.productDetails{background:#eff8f2;padding:clamp(24px,5vw,64px) 7%}
+.productDetail{border:1px solid #b0c9b9;border-radius:16px;background:white;margin:12px 0;padding:20px}
+.productDetail summary{cursor:pointer;font-weight:700;color:#173f32}
+.productDetail summary[hidden]{display:none}
+.productDetailBody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,5vw,68px);align-items:start}
+.detailGallery{display:grid;gap:12px;min-width:0}
+.detailGallery .plantPhoto{width:100%;background:#f0f6f1;border-radius:12px;overflow:hidden;aspect-ratio:auto}
+.detailGallery img{display:block;width:100%;height:auto;max-height:540px;object-fit:contain}
+.detailCopy{min-width:0;color:#173f32}
+.detailCopy h2{font-size:clamp(28px,3vw,46px);line-height:1.2}
+.detailCopy p{font-size:16px;line-height:1.7}
+.detailCopy dl{padding:18px;background:#e9f4ed;border-radius:12px}
+.detailCopy dt{font-weight:700;margin-top:10px}
+.detailCopy dd{margin:4px 0 8px}
+.detailCopy a{display:table;margin:12px 0}
+.productDirectory{margin-top:34px}
+.productDirectory h2{font-size:clamp(26px,3vw,42px);margin-bottom:18px;color:#173f32}
+.productDirectory>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.productDirectory a{display:grid;gap:6px;text-decoration:none;color:#173f32;background:#fff;border:1px solid #b9d3c3;border-radius:14px;padding:12px;overflow-wrap:anywhere}
+.productDirectory img{width:100%;aspect-ratio:1;object-fit:contain;background:#f3f8f2;border-radius:8px}
+.productDirectory span{font-size:16px;font-weight:700}
+.productDirectory small{color:#32614e}
+.articleLink{display:table;color:#fff5d3;font-weight:700;margin:8px 0 24px;text-underline-offset:4px}
+.designInfo .productPageLink{display:block;margin-bottom:10px}
+#tham-quan .openingFilm{margin-bottom:18px}
+@media(max-width:800px){.productDirectory>div{grid-template-columns:repeat(2,minmax(0,1fr))}.productDetailBody{grid-template-columns:1fr}.pageIntro{padding:24px 5% 18px}.productDetails{padding-inline:4%}.productDetail{padding:14px}.hero h1{font-size:clamp(29px,6.5vw,46px)}}
+@media(max-width:520px){.hero .hero-actions{gap:8px}.hero .hero-actions a{font-size:13px;padding:10px 12px}.homeMore .btn{width:100%;justify-content:center}.productDirectory>div{gap:8px}.productDirectory a{padding:8px}.productDirectory span{font-size:14px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero .frame{transition:none}}
