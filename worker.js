@@ -405,7 +405,7 @@ async function playFilm(req,env,path){
 }
 
 const pages={
-  '/':['Nhà máy gia công mỹ phẩm tại Bắc Ninh','trang-chu','nha-may','vi-sao-chon-daisyco','dich-vu-gia-cong','san-pham','mau-thiet-ke','ben-trong-nha-may','cam-ket','lien-he'],
+  '/':['Nhà máy gia công mỹ phẩm tại Bắc Ninh','trang-chu','nha-may','phap-ly','vi-sao-chon-daisyco','dich-vu-gia-cong','san-pham','mau-thiet-ke','ben-trong-nha-may','cam-ket','lien-he'],
   '/gioi-thieu':['Về DAISYCO và đội ngũ nghiên cứu','ve-chung-toi','chuyen-gia'],
   '/gia-cong':['Dịch vụ gia công mỹ phẩm OEM/ODM','oem-odm','dich-vu-gia-cong'],
   '/san-pham':['Sản phẩm và mẫu thiết kế','san-pham','mau-thiet-ke'],
