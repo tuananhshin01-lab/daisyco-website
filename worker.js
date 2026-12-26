@@ -286,7 +286,7 @@ export default {
     const product=Object.hasOwn(productPages,p)?productPages[p]:null
     const post=Object.hasOwn(blogPages,p)?blogPages[p]:null
     const page=product?[product[1],'chi-tiet-san-pham']:post?[post[1],'blog']:Object.hasOwn(pages,p)?pages[p]:null
-    if(!page && !/^\/slide-\d{3}\.webp$/.test(p)&&!/^\/daisyco-(?:serif|sans|editorial)-(?:regular|bold|italic|bold-italic)\.woff2$/.test(p)&&!['/','/admin','/admin/','/index.html','/script.js','/editor.js','/styles.css','/legal-2656.pdf','/legal-2656-page-1.jpg','/legal-2656-page-2.jpg'].includes(p))
+    if(!page && !/^\/slide-\d{3}\.webp$/.test(p)&&!/^\/blog-(?:do-am|bao-bi|on-dinh|oem-odm|chi-phi|duyet-mau)\.webp$/.test(p)&&!/^\/daisyco-(?:serif|sans|editorial)-(?:regular|bold|italic|bold-italic)\.woff2$/.test(p)&&!['/','/admin','/admin/','/index.html','/script.js','/editor.js','/styles.css','/legal-2656.pdf','/legal-2656-page-1.jpg','/legal-2656-page-2.jpg'].includes(p))
       return new Response('Not found',{status:404})
     if(p==='/admin/') return Response.redirect(new URL('/admin',u).href,302)
     if(page||p.startsWith('/admin'))u.pathname='/'
@@ -514,37 +514,37 @@ const blogPages={
   "/blog/do-am-va-hang-rao-da": [
     "do-am-va-hang-rao-da",
     "Da ẩm hơn có đồng nghĩa với hàng rào da khỏe hơn?",
-    "slide-637.webp",
+    "blog-do-am.webp",
     "Phân biệt phép đo độ ẩm và tốc độ mất nước qua da."
   ],
   "/blog/chon-bao-bi-serum-kem": [
     "chon-bao-bi-serum-kem",
     "Chọn bao bì cho serum và kem dưỡng",
-    "slide-638.webp",
+    "blog-bao-bi.webp",
     "Những điều cần kiểm tra khi lựa chọn vòi, chai và hũ."
   ],
   "/blog/danh-gia-do-on-dinh": [
     "danh-gia-do-on-dinh",
     "Từ mẫu kem được yêu thích đến quyết định sản xuất",
-    "slide-636.webp",
+    "blog-on-dinh.webp",
     "Cách theo dõi độ ổn định và các tiêu chí duyệt mẫu."
   ],
   "/blog/chon-oem-hay-odm": [
     "chon-oem-hay-odm",
     "Chọn OEM hay ODM khi bắt đầu thương hiệu mỹ phẩm?",
-    "slide-636.webp",
+    "blog-oem-odm.webp",
     "So sánh cách bắt đầu khi đã có công thức và khi mới có ý tưởng."
   ],
   "/blog/chi-phi-gia-cong-my-pham": [
     "chi-phi-gia-cong-my-pham",
     "Chi phí gia công mỹ phẩm gồm những khoản nào?",
-    "slide-638.webp",
+    "blog-chi-phi.webp",
     "Lập ngân sách từ mẫu thử đến thành phẩm, tránh bỏ sót chi phí ngoài đơn giá."
   ],
   "/blog/checklist-duyet-mau-my-pham": [
     "checklist-duyet-mau-my-pham",
     "Checklist duyệt mẫu mỹ phẩm trước khi sản xuất",
-    "slide-637.webp",
+    "blog-duyet-mau.webp",
     "Những câu hỏi giúp thương hiệu duyệt mẫu nhất quán và tránh thay đổi sát ngày ra mắt."
   ]
 }
